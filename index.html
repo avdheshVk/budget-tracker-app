@@ -8,9 +8,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Budget Tracker" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Personal Budget Tracker</title>
   <style>
     /* 1. Theme CSS Variables */
@@ -1254,6 +1251,321 @@
       color: #fca5a5;
     }
 
+    /* Cloud Account & Login Page Styles */
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .account-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .account-chip.synced {
+      background: rgba(15, 118, 110, 0.12);
+      border-color: rgba(15, 118, 110, 0.35);
+      color: var(--accent);
+    }
+
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-hero {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-hero-icon {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .auth-hero h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .auth-hero p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .google-auth-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .google-auth-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+    }
+
+    .google-auth-btn:active {
+      transform: scale(0.99);
+    }
+
+    .google-auth-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .auth-field {
+      margin-bottom: 12px;
+    }
+
+    .auth-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 54px;
+    }
+
+    .password-toggle-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 13px;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: opacity 0.15s;
+    }
+
+    .auth-submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .auth-link-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -4px 0 12px;
+    }
+
+    .auth-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .auth-guest-btn {
+      width: 100%;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .auth-guest-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .auth-msg {
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .auth-msg.error {
+      display: block;
+      background: rgba(220, 38, 38, 0.1);
+      color: #dc2626;
+      border: 1px solid rgba(220, 38, 38, 0.25);
+    }
+
+    .auth-msg.success {
+      display: block;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(15, 118, 110, 0.28);
+    }
+
+    .account-profile-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .account-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .account-email {
+      font-size: 0.92rem;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .account-sync-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .account-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .account-logout-btn {
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: rgba(220, 38, 38, 0.08);
+      color: #dc2626;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .account-sync-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
     .modal-step-badge {
       display: inline-block;
       font-size: 11px;
@@ -1265,6 +1577,9 @@
       margin-bottom: 8px;
     }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body data-theme="light">
   <!-- Delete Confirmation Modal -->
@@ -1306,6 +1621,18 @@
       <button type="button" class="modal-cancel-btn" id="settle-cancel-btn" style="width: 100%;">Cancel</button>
     </div>
   </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div class="modal-backdrop" id="logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+    <div class="modal-box">
+      <h2 class="modal-title" id="logout-modal-title">Log Out?</h2>
+      <p class="modal-msg">Your data is safely saved in the cloud. Logging out will clear this device's screen until you sign back in.</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel-btn" id="logout-cancel-btn">Cancel</button>
+        <button type="button" class="modal-delete-btn" id="logout-confirm-btn">Log Out</button>
+      </div>
+    </div>
+  </div>
   <!-- Clean Three-Line Navigation Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
   <aside class="drawer" id="menu-drawer" aria-label="More features menu">
@@ -1315,6 +1642,16 @@
     </div>
 
     <nav class="drawer-nav" id="drawer-nav">
+      <button type="button" class="nav-item" data-page="account" id="drawer-account-btn">
+        <span class="nav-item-left">
+          <span class="nav-icon">☁️</span>
+          <span class="nav-text">
+            <span class="nav-label" id="drawer-account-label">Account &amp; Cloud Sync</span>
+            <span class="nav-sub" id="drawer-account-sub">Sign in to back up data</span>
+          </span>
+        </span>
+        <span class="nav-arrow">›</span>
+      </button>
       <button type="button" class="nav-item" data-page="budget">
         <span class="nav-item-left">
           <span class="nav-icon">🎯</span>
@@ -1384,7 +1721,10 @@
           </button>
           <h1>Budget Tracker</h1>
         </div>
-        <span class="net-pill" id="net-balance-display">Net: ₹0.00</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="account-chip" id="header-account-btn" aria-label="Account and Cloud Sync">☁️ Sign In</button>
+          <span class="net-pill" id="net-balance-display">Net: ₹0.00</span>
+        </div>
       </header>
 
       <!-- Main Expenses vs Profit Switcher -->
@@ -1752,8 +2092,99 @@
         </div>
       </section>
     </div>
+
+    <!-- ==================== PAGE 6: ACCOUNT & CLOUD SYNC ==================== -->
+    <div id="page-account" class="hidden">
+      <header class="header">
+        <div class="header-left">
+          <button type="button" class="icon-btn back-home-btn" aria-label="Back to home">←</button>
+          <h1>Account &amp; Sync</h1>
+        </div>
+        <button type="button" class="icon-btn open-menu-trigger" aria-label="Open menu">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </header>
+
+      <!-- Signed-out View (Login / Sign Up) -->
+      <section class="auth-card" id="auth-signed-out-view">
+        <div class="auth-hero">
+          <span class="auth-hero-icon">☁️</span>
+          <h2 id="auth-heading">Welcome to Budget Tracker</h2>
+          <p id="auth-subtext">Sign in to automatically back up your expenses, profits, debts, and budget to the cloud.</p>
+        </div>
+
+        <button type="button" class="google-auth-btn" id="google-auth-btn">
+          <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="auth-divider"><span>or use email</span></div>
+
+        <div class="auth-tabs" id="auth-tabs">
+          <button type="button" class="auth-tab-btn active" data-auth-mode="login">Log In</button>
+          <button type="button" class="auth-tab-btn" data-auth-mode="signup">Create Account</button>
+        </div>
+
+        <div class="auth-msg" id="auth-msg" role="alert"></div>
+
+        <form id="auth-form" novalidate>
+          <div class="auth-field">
+            <label for="auth-email">Email Address</label>
+            <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="auth-password" placeholder="At least 6 characters" autocomplete="current-password" required />
+              <button type="button" class="password-toggle-btn" id="auth-pw-toggle">Show</button>
+            </div>
+          </div>
+
+          <div class="auth-link-row" id="forgot-pw-row">
+            <button type="button" class="auth-link-btn" id="forgot-pw-btn">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="auth-submit-btn" id="auth-submit-btn">Log In</button>
+        </form>
+
+        <button type="button" class="auth-guest-btn" id="auth-guest-btn">Continue as Guest (This Device Only)</button>
+      </section>
+
+      <!-- Signed-in View (Profile & Sync Status) -->
+      <section class="auth-card hidden" id="auth-signed-in-view">
+        <div class="account-profile-box">
+          <div class="account-avatar" id="account-avatar">U</div>
+          <div>
+            <div class="account-email" id="account-email-text">user@example.com</div>
+            <div class="account-sync-status" id="account-sync-status">Synced to Cloud ✓</div>
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem;color:var(--muted);line-height:1.5;margin-bottom:8px;">
+          Every expense, profit, debt, outstanding entry, monthly budget, and theme is automatically backed up to your private cloud account. If you delete or reinstall the app, just log back in with this email to restore everything.
+        </p>
+
+        <div class="auth-msg" id="account-info-msg"></div>
+
+        <div class="account-actions">
+          <button type="button" class="account-sync-btn" id="manual-sync-btn">🔄 Sync Now</button>
+          <button type="button" class="account-logout-btn" id="logout-open-btn">Log Out</button>
+        </div>
+      </section>
+    </div>
   </main>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
     const EXPENSE_STORAGE_KEY = "personal_budget_tracker_v2";
     const PROFIT_STORAGE_KEY = "personal_budget_tracker_profits_v1";
@@ -1959,6 +2390,7 @@
       try {
         localStorage.setItem(key, JSON.stringify(items));
       } catch (e) {}
+      if (typeof scheduleCloudSync === "function") scheduleCloudSync();
     }
 
     function loadSetting(key, fallback) {
@@ -1974,6 +2406,7 @@
       try {
         localStorage.setItem(key, String(val));
       } catch (e) {}
+      if (typeof scheduleCloudSync === "function") scheduleCloudSync();
     }
 
     // 4. STATE & DOM ELEMENTS
@@ -1992,7 +2425,8 @@
       budget: document.getElementById("page-budget"),
       "profit-calc": document.getElementById("page-profit-calc"),
       theme: document.getElementById("page-theme"),
-      pending: document.getElementById("page-pending")
+      pending: document.getElementById("page-pending"),
+      account: document.getElementById("page-account")
     };
 
     const themeColorMeta = document.getElementById("theme-color-meta");
@@ -2544,6 +2978,7 @@
       applyTheme("light");
       updateModeToggleUI();
       updateTabUI();
+      if (typeof syncNowToCloud === "function") syncNowToCloud(false);
       showPage("home");
       render();
     }
@@ -2948,11 +3383,411 @@
       if (item) openDeleteModal(item);
     });
 
+    // ==================== FIREBASE AUTH & CLOUD SYNC ====================
+    const GUEST_MODE_KEY = "personal_budget_tracker_guest_v1";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDWOrrPMmJpsdr7IE_xRVGHYy5WESxuPas",
+      authDomain: "exp-tracking-app.firebaseapp.com",
+      projectId: "exp-tracking-app",
+      storageBucket: "exp-tracking-app.firebasestorage.app",
+      messagingSenderId: "701682134496",
+      appId: "1:701682134496:web:16acc6a8d7f43f4af3cf85",
+      measurementId: "G-MBJTY535DS"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let isApplyingCloudData = false;
+    let autoOpenedAuthOnStart = false;
+    let syncTimer = null;
+    let authMode = "login"; // "login" | "signup"
+
+    const headerAccountBtn = document.getElementById("header-account-btn");
+    const drawerAccountLabel = document.getElementById("drawer-account-label");
+    const drawerAccountSub = document.getElementById("drawer-account-sub");
+    const authSignedOutView = document.getElementById("auth-signed-out-view");
+    const authSignedInView = document.getElementById("auth-signed-in-view");
+    const authTabs = document.getElementById("auth-tabs");
+    const authForm = document.getElementById("auth-form");
+    const authEmailInput = document.getElementById("auth-email");
+    const authPasswordInput = document.getElementById("auth-password");
+    const authPwToggle = document.getElementById("auth-pw-toggle");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const authMsg = document.getElementById("auth-msg");
+    const authGuestBtn = document.getElementById("auth-guest-btn");
+    const googleAuthBtn = document.getElementById("google-auth-btn");
+    const forgotPwRow = document.getElementById("forgot-pw-row");
+    const forgotPwBtn = document.getElementById("forgot-pw-btn");
+    const accountAvatar = document.getElementById("account-avatar");
+    const accountEmailText = document.getElementById("account-email-text");
+    const accountSyncStatus = document.getElementById("account-sync-status");
+    const accountInfoMsg = document.getElementById("account-info-msg");
+    const manualSyncBtn = document.getElementById("manual-sync-btn");
+    const logoutOpenBtn = document.getElementById("logout-open-btn");
+    const logoutModal = document.getElementById("logout-modal");
+    const logoutCancelBtn = document.getElementById("logout-cancel-btn");
+    const logoutConfirmBtn = document.getElementById("logout-confirm-btn");
+
+    function showAuthMessage(el, text, type) {
+      if (!el) return;
+      if (!text) {
+        el.className = "auth-msg";
+        el.textContent = "";
+        return;
+      }
+      el.className = "auth-msg " + (type === "success" ? "success" : "error");
+      el.textContent = text;
+    }
+
+    function friendlyAuthError(err) {
+      const code = (err && err.code) || "";
+      if (code === "auth/invalid-email") return "Please enter a valid email address.";
+      if (code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/wrong-password") {
+        return "Incorrect email or password. Please try again.";
+      }
+      if (code === "auth/email-already-in-use") return "An account with this email already exists. Try logging in instead.";
+      if (code === "auth/weak-password") return "Password must be at least 6 characters long.";
+      if (code === "auth/too-many-requests") return "Too many attempts. Please wait a minute and try again.";
+      if (code === "auth/network-request-failed") return "No internet connection. Please check your network and try again.";
+      if (code === "auth/popup-closed-by-user") return "Google sign-in was cancelled. Tap Continue with Google to try again.";
+      if (code === "auth/unauthorized-domain") return "This domain isn't authorized yet. Add avdheshvk.github.io in Firebase Authentication → Settings → Authorized domains.";
+      if (code === "auth/operation-not-allowed") return "Google sign-in isn't enabled yet. Turn on Google under Firebase Authentication → Sign-in method.";
+      return (err && err.message) ? err.message : "Something went wrong. Please try again.";
+    }
+
+    function setSyncStatus(text) {
+      if (accountSyncStatus) accountSyncStatus.textContent = text;
+      if (currentUser && drawerAccountSub) drawerAccountSub.textContent = text;
+    }
+
+    function updateAccountUI() {
+      if (currentUser) {
+        const email = currentUser.email || "Signed In";
+        headerAccountBtn.textContent = "☁️ Synced";
+        headerAccountBtn.classList.add("synced");
+        drawerAccountLabel.textContent = email;
+        drawerAccountSub.textContent = "Cloud Sync Active ✓";
+        accountAvatar.textContent = email.charAt(0).toUpperCase();
+        accountEmailText.textContent = email;
+        authSignedOutView.classList.add("hidden");
+        authSignedInView.classList.remove("hidden");
+      } else {
+        headerAccountBtn.textContent = "☁️ Sign In";
+        headerAccountBtn.classList.remove("synced");
+        drawerAccountLabel.textContent = "Account & Cloud Sync";
+        drawerAccountSub.textContent = "Sign in to back up data";
+        authSignedOutView.classList.remove("hidden");
+        authSignedInView.classList.add("hidden");
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === "signup" ? "signup" : "login";
+      authTabs.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.authMode === authMode);
+      });
+      authSubmitBtn.textContent = authMode === "signup" ? "Create Free Account" : "Log In";
+      authPasswordInput.setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
+      forgotPwRow.classList.toggle("hidden", authMode === "signup");
+      showAuthMessage(authMsg, "", "");
+    }
+
+    function buildCloudPayload() {
+      return {
+        expenses: expenses,
+        profits: profits,
+        monthlyBudgetLimit: monthlyBudgetLimit,
+        currentTheme: currentTheme,
+        updatedAt: Date.now()
+      };
+    }
+
+    function scheduleCloudSync() {
+      if (!currentUser || !fbDb || isApplyingCloudData) return;
+      setSyncStatus("Saving to cloud...");
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(function () {
+        syncNowToCloud(false);
+      }, 450);
+    }
+
+    function syncNowToCloud(showBanner) {
+      if (!currentUser || !fbDb) return Promise.resolve();
+      setSyncStatus("Syncing...");
+      return fbDb.collection("users").doc(currentUser.uid).set(buildCloudPayload(), { merge: true })
+        .then(function () {
+          setSyncStatus("Synced to Cloud ✓");
+          if (showBanner) showAuthMessage(accountInfoMsg, "All your data is backed up in the cloud!", "success");
+        })
+        .catch(function () {
+          setSyncStatus("Offline — saved on device");
+          if (showBanner) showAuthMessage(accountInfoMsg, "Could not reach cloud right now. Your changes are still saved locally.", "error");
+        });
+    }
+
+    function loadCloudDataForUser(user) {
+      if (!fbDb || !user) return;
+      setSyncStatus("Loading cloud data...");
+      fbDb.collection("users").doc(user.uid).get()
+        .then(function (doc) {
+          if (doc.exists) {
+            const data = doc.data() || {};
+            const cloudHasData = (Array.isArray(data.expenses) && data.expenses.length > 0) ||
+              (Array.isArray(data.profits) && data.profits.length > 0) ||
+              (Number(data.monthlyBudgetLimit) > 0);
+            const localHasData = expenses.length > 0 || profits.length > 0 || monthlyBudgetLimit > 0;
+
+            if (cloudHasData || !localHasData) {
+              isApplyingCloudData = true;
+              expenses = Array.isArray(data.expenses) ? data.expenses.map((item) => ({
+                ...item,
+                paymentMode: item.paymentMode === "Cash" || item.paymentMode === "Pending" ? item.paymentMode : "Online"
+              })) : [];
+              profits = Array.isArray(data.profits) ? data.profits.map((item) => ({
+                ...item,
+                paymentMode: item.paymentMode === "Cash" || item.paymentMode === "Pending" ? item.paymentMode : "Online"
+              })) : [];
+              monthlyBudgetLimit = Math.max(0, Number(data.monthlyBudgetLimit) || 0);
+              const cloudTheme = data.currentTheme && THEME_COLORS[data.currentTheme] ? data.currentTheme : "light";
+
+              try {
+                localStorage.setItem(EXPENSE_STORAGE_KEY, JSON.stringify(expenses));
+                localStorage.setItem(PROFIT_STORAGE_KEY, JSON.stringify(profits));
+                localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudgetLimit));
+                localStorage.setItem(THEME_STORAGE_KEY, cloudTheme);
+              } catch (e) {}
+
+              applyTheme(cloudTheme);
+              updateTabUI();
+              render();
+              isApplyingCloudData = false;
+              setSyncStatus("Synced to Cloud ✓");
+            } else {
+              syncNowToCloud(false);
+            }
+          } else {
+            syncNowToCloud(false);
+          }
+        })
+        .catch(function () {
+          setSyncStatus("Offline — using device data");
+        });
+    }
+
+    // Initialize Firebase safely
+    try {
+      if (typeof firebase !== "undefined" && firebase.apps) {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+
+        fbAuth.getRedirectResult().catch(function (err) {
+          if (err && err.code) {
+            showAuthMessage(authMsg, friendlyAuthError(err), "error");
+          }
+        });
+
+        fbAuth.onAuthStateChanged(function (user) {
+          currentUser = user || null;
+          updateAccountUI();
+          if (currentUser) {
+            if (autoOpenedAuthOnStart && currentPage === "account") {
+              autoOpenedAuthOnStart = false;
+              showPage("home");
+            }
+            loadCloudDataForUser(currentUser);
+          }
+        });
+      }
+    } catch (e) {
+      fbAuth = null;
+      fbDb = null;
+    }
+
+    headerAccountBtn.addEventListener("click", function () {
+      autoOpenedAuthOnStart = false;
+      showAuthMessage(authMsg, "", "");
+      showAuthMessage(accountInfoMsg, "", "");
+      showPage("account");
+    });
+
+    authTabs.addEventListener("click", function (event) {
+      const btn = event.target.closest(".auth-tab-btn");
+      if (!btn) return;
+      setAuthMode(btn.dataset.authMode);
+    });
+
+    authPwToggle.addEventListener("click", function () {
+      const isPassword = authPasswordInput.type === "password";
+      authPasswordInput.type = isPassword ? "text" : "password";
+      authPwToggle.textContent = isPassword ? "Hide" : "Show";
+    });
+
+    googleAuthBtn.addEventListener("click", function () {
+      showAuthMessage(authMsg, "", "");
+      if (!fbAuth || typeof firebase === "undefined" || !firebase.auth) {
+        showAuthMessage(authMsg, "Google sign-in requires an internet connection.", "error");
+        return;
+      }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      googleAuthBtn.disabled = true;
+      const labelSpan = googleAuthBtn.querySelector("span");
+      if (labelSpan) labelSpan.textContent = "Opening Google...";
+
+      fbAuth.signInWithPopup(provider)
+        .then(function () {
+          autoOpenedAuthOnStart = false;
+          try { localStorage.setItem(GUEST_MODE_KEY, "1"); } catch (e) {}
+          showPage("home");
+        })
+        .catch(function (err) {
+          const code = (err && err.code) || "";
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            fbAuth.signInWithRedirect(provider).catch(function (redirectErr) {
+              showAuthMessage(authMsg, friendlyAuthError(redirectErr), "error");
+            });
+            return;
+          }
+          showAuthMessage(authMsg, friendlyAuthError(err), "error");
+        })
+        .finally(function () {
+          googleAuthBtn.disabled = false;
+          if (labelSpan) labelSpan.textContent = "Continue with Google";
+        });
+    });
+
+    authGuestBtn.addEventListener("click", function () {
+      autoOpenedAuthOnStart = false;
+      try { localStorage.setItem(GUEST_MODE_KEY, "1"); } catch (e) {}
+      showPage("home");
+    });
+
+    forgotPwBtn.addEventListener("click", function () {
+      const email = authEmailInput.value.trim();
+      if (!email) {
+        showAuthMessage(authMsg, "Enter your email address above first, then tap Forgot password.", "error");
+        authEmailInput.focus();
+        return;
+      }
+      if (!fbAuth) {
+        showAuthMessage(authMsg, "Cloud login requires an internet connection.", "error");
+        return;
+      }
+      fbAuth.sendPasswordResetEmail(email)
+        .then(function () {
+          showAuthMessage(authMsg, "Password reset email sent! Check your inbox (and spam folder).", "success");
+        })
+        .catch(function (err) {
+          showAuthMessage(authMsg, friendlyAuthError(err), "error");
+        });
+    });
+
+    authForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      showAuthMessage(authMsg, "", "");
+      const email = authEmailInput.value.trim();
+      const password = authPasswordInput.value;
+
+      if (!email || !email.includes("@")) {
+        showAuthMessage(authMsg, "Please enter a valid email address.", "error");
+        return;
+      }
+      if (!password || password.length < 6) {
+        showAuthMessage(authMsg, "Password must be at least 6 characters.", "error");
+        return;
+      }
+      if (!fbAuth) {
+        showAuthMessage(authMsg, "Cloud login is unavailable offline. Tap 'Continue as Guest' to use offline.", "error");
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = authMode === "signup" ? "Creating Account..." : "Logging In...";
+
+      const action = authMode === "signup"
+        ? fbAuth.createUserWithEmailAndPassword(email, password)
+        : fbAuth.signInWithEmailAndPassword(email, password);
+
+      action
+        .then(function () {
+          autoOpenedAuthOnStart = false;
+          try { localStorage.setItem(GUEST_MODE_KEY, "1"); } catch (e) {}
+          authPasswordInput.value = "";
+          showPage("home");
+        })
+        .catch(function (err) {
+          showAuthMessage(authMsg, friendlyAuthError(err), "error");
+        })
+        .finally(function () {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = authMode === "signup" ? "Create Free Account" : "Log In";
+        });
+    });
+
+    manualSyncBtn.addEventListener("click", function () {
+      showAuthMessage(accountInfoMsg, "", "");
+      syncNowToCloud(true);
+    });
+
+    logoutOpenBtn.addEventListener("click", function () {
+      logoutModal.classList.add("open");
+    });
+
+    logoutCancelBtn.addEventListener("click", function () {
+      logoutModal.classList.remove("open");
+    });
+
+    logoutModal.addEventListener("click", function (event) {
+      if (event.target === logoutModal) logoutModal.classList.remove("open");
+    });
+
+    logoutConfirmBtn.addEventListener("click", function () {
+      logoutModal.classList.remove("open");
+      if (!fbAuth) return;
+      fbAuth.signOut().then(function () {
+        isApplyingCloudData = true;
+        try {
+          localStorage.removeItem(EXPENSE_STORAGE_KEY);
+          localStorage.removeItem(PROFIT_STORAGE_KEY);
+          localStorage.removeItem(BUDGET_STORAGE_KEY);
+          localStorage.removeItem(THEME_STORAGE_KEY);
+          localStorage.removeItem(GUEST_MODE_KEY);
+        } catch (e) {}
+        expenses = [];
+        profits = [];
+        monthlyBudgetLimit = 0;
+        applyTheme("light");
+        updateTabUI();
+        render();
+        isApplyingCloudData = false;
+        showPage("account");
+        showAuthMessage(authMsg, "Logged out safely. Sign in anytime to restore your cloud data.", "success");
+      });
+    });
+
     // Initialize App
     applyTheme(currentTheme);
     updateTabUI();
+    updateAccountUI();
     render();
-    // Register Service Worker for Android install & offline support
+
+    // On a brand-new install (no local data and not yet in Guest Mode), show Login screen first
+    (function () {
+      let guestAccepted = false;
+      try { guestAccepted = localStorage.getItem(GUEST_MODE_KEY) === "1"; } catch (e) {}
+      const hasLocalData = expenses.length > 0 || profits.length > 0 || monthlyBudgetLimit > 0;
+      if (!guestAccepted && !hasLocalData && !currentUser) {
+        autoOpenedAuthOnStart = true;
+        showPage("account");
+      }
+    })();
+  </script>
+  <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("./sw.js").catch(function () {});
