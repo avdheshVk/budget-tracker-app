@@ -1,4 +1,4 @@
-const CACHE_NAME = "budget-tracker-v12";
+const CACHE_NAME = "budget-tracker-v13";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
