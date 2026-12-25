@@ -1251,6 +1251,51 @@
       color: #fca5a5;
     }
 
+    /* Clear dd-mm-yyyy Date Input Wrapper */
+    .date-display-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 500;
+      min-height: 46px;
+      transition: border-color 0.15s;
+    }
+
+    .date-display-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .date-display-text {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .date-display-icon {
+      font-size: 0.95rem;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .date-display-wrap input[type="date"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
     /* First-Launch Welcome Onboarding Screen */
     .welcome-screen {
       min-height: calc(100dvh - 48px);
@@ -1849,6 +1894,17 @@
         <span class="nav-arrow">›</span>
       </button>
 
+      <button type="button" class="nav-item" data-page="language" id="drawer-language-btn">
+        <span class="nav-item-left">
+          <span class="nav-icon">🌐</span>
+          <span class="nav-text">
+            <span class="nav-label" id="drawer-language-label">Change Language</span>
+            <span class="nav-sub" id="drawer-language-sub">English, हिन्दी, मराठी</span>
+          </span>
+        </span>
+        <span class="nav-arrow">›</span>
+      </button>
+
       <button type="button" class="nav-item danger" id="reset-app-btn">
         <span class="nav-item-left">
           <span class="nav-icon">🗑️</span>
@@ -2018,7 +2074,7 @@
 
             <div class="form-group">
               <label for="expense-date">Date</label>
-              <input type="date" id="expense-date" />
+              <div class="date-display-wrap"><span class="date-display-text" id="expense-date-display">dd-mm-yyyy</span><span class="date-display-icon" aria-hidden="true">📅</span><input type="date" id="expense-date" /></div>
             </div>
           </div>
 
@@ -2150,11 +2206,11 @@
         <div class="form-row">
           <div class="form-group" style="margin-bottom: 0;">
             <label for="calc-from-date">From Date</label>
-            <input type="date" id="calc-from-date" />
+            <div class="date-display-wrap"><span class="date-display-text" id="calc-from-date-display">dd-mm-yyyy</span><span class="date-display-icon" aria-hidden="true">📅</span><input type="date" id="calc-from-date" /></div>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
             <label for="calc-to-date">To Date</label>
-            <input type="date" id="calc-to-date" />
+            <div class="date-display-wrap"><span class="date-display-text" id="calc-to-date-display">dd-mm-yyyy</span><span class="date-display-icon" aria-hidden="true">📅</span><input type="date" id="calc-to-date" /></div>
           </div>
         </div>
       </section>
@@ -2290,6 +2346,64 @@
       </section>
     </div>
 
+    <!-- ==================== PAGE 5B: CHANGE LANGUAGE ==================== -->
+    <div id="page-language" class="hidden">
+      <header class="header">
+        <div class="header-left">
+          <button type="button" class="icon-btn back-home-btn" aria-label="Back to home">←</button>
+          <h1 id="page-language-title">Change Language</h1>
+        </div>
+        <button type="button" class="icon-btn open-menu-trigger" aria-label="Open menu">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </header>
+
+      <section class="card">
+        <div class="card-title" id="lang-card-title">Choose App Language</div>
+        <p class="budget-empty" id="lang-card-sub" style="margin-bottom: 12px;">
+          Select the language you are most comfortable with. Changes apply immediately and sync to your account.
+        </p>
+
+        <div class="theme-list" id="language-grid" role="group" aria-label="App language">
+          <button type="button" class="theme-card active" data-lang-choice="en">
+            <span class="theme-card-left">
+              <span class="theme-swatch-lg" style="background: linear-gradient(135deg, #0f766e, #14b8a6); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:0.95rem;">EN</span>
+              <span class="nav-text">
+                <span class="nav-label">English</span>
+                <span class="nav-sub">Clean default English</span>
+              </span>
+            </span>
+            <span class="theme-check">Active</span>
+          </button>
+
+          <button type="button" class="theme-card" data-lang-choice="hi">
+            <span class="theme-card-left">
+              <span class="theme-swatch-lg" style="background: linear-gradient(135deg, #ea580c, #f97316); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1rem;">हि</span>
+              <span class="nav-text">
+                <span class="nav-label">हिन्दी (Hindi)</span>
+                <span class="nav-sub">सरल हिंदी भाषा में ऐप इस्तेमाल करें</span>
+              </span>
+            </span>
+            <span class="theme-check"></span>
+          </button>
+
+          <button type="button" class="theme-card" data-lang-choice="mr">
+            <span class="theme-card-left">
+              <span class="theme-swatch-lg" style="background: linear-gradient(135deg, #2563eb, #3b82f6); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:1rem;">म</span>
+              <span class="nav-text">
+                <span class="nav-label">मराठी (Marathi)</span>
+                <span class="nav-sub">सोप्या मराठी भाषेत अ‍ॅप वापरा</span>
+              </span>
+            </span>
+            <span class="theme-check"></span>
+          </button>
+
+        </div>
+      </section>
+    </div>
+
     <!-- ==================== PAGE 6: ACCOUNT & CLOUD SYNC ==================== -->
     <div id="page-account" class="hidden">
       <header class="header">
@@ -2387,6 +2501,7 @@
     const PROFIT_STORAGE_KEY = "personal_budget_tracker_profits_v1";
     const BUDGET_STORAGE_KEY = "personal_budget_tracker_budget_v1";
     const THEME_STORAGE_KEY = "personal_budget_tracker_theme_v1";
+    const LANG_STORAGE_KEY = "personal_budget_tracker_lang_v1";
 
     const THEME_COLORS = {
       light: "#0f766e",
@@ -2545,16 +2660,17 @@
       return new Date().toLocaleDateString("en-IN", { month: "short", year: "numeric" });
     }
 
+    function formatDDMMYYYY(dateStr) {
+      if (!dateStr || typeof dateStr !== "string") return "";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
     function formatDateHeader(dateStr) {
       const today = getLocalDateString(0);
       const yesterday = getLocalDateString(-1);
-      const parts = dateStr.split("-");
-      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      const formatted = dateObj.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      });
+      const formatted = formatDDMMYYYY(dateStr);
       if (dateStr === today) return `Today · ${formatted}`;
       if (dateStr === yesterday) return `Yesterday · ${formatted}`;
       return formatted;
@@ -2611,6 +2727,7 @@
     let profits = loadItems(PROFIT_STORAGE_KEY);
     let monthlyBudgetLimit = Math.max(0, parseFloat(loadSetting(BUDGET_STORAGE_KEY, "0")) || 0);
     let currentTheme = loadSetting(THEME_STORAGE_KEY, "light");
+    let currentLanguage = loadSetting(LANG_STORAGE_KEY, "en");
     let currentPage = "home"; // "home" | "budget" | "profit-calc" | "theme"
     let activeTab = "expense";
     let userManuallyPickedSection = false;
@@ -2624,7 +2741,8 @@
       theme: document.getElementById("page-theme"),
       pending: document.getElementById("page-pending"),
       account: document.getElementById("page-account"),
-      welcome: document.getElementById("page-welcome")
+      welcome: document.getElementById("page-welcome"),
+      language: document.getElementById("page-language")
     };
 
     const themeColorMeta = document.getElementById("theme-color-meta");
@@ -2799,21 +2917,19 @@
       summaryCard.classList.toggle("profit-mode", isProfit);
       submitBtn.classList.toggle("profit-mode", isProfit);
 
-      summaryLabel.textContent = isProfit ? "Total Profit" : "Total Spent";
-      formTitle.textContent = isProfit ? "Log a Profit" : "Log an Expense";
-      nameLabel.textContent = isProfit ? "Where did this profit come from?" : "What did you spend on?";
-      nameInput.placeholder = isProfit
-        ? "e.g., Freelance project, Salary, Shop sale, Cashback"
-        : "e.g., Coffee, Auto rickshaw, WiFi bill, Medicine";
-      submitBtn.textContent = isProfit ? "Add Profit" : "Add Expense";
-      listTitle.textContent = isProfit ? "Date-Wise Profit" : "Date-Wise Expenses";
-      pendingTileLabel.textContent = isProfit ? "Outstanding" : "Debt";
-      pendingModeBtn.textContent = isProfit ? "⏳ Outstanding" : "⏳ Debt";
-      pendingFilterPill.textContent = isProfit ? "Outstanding" : "Debt";
+      summaryLabel.textContent = isProfit ? t("totalProfit") : t("totalSpent");
+      formTitle.textContent = isProfit ? t("logProfit") : t("logExpense");
+      nameLabel.textContent = isProfit ? t("profitPrompt") : t("expensePrompt");
+      nameInput.placeholder = isProfit ? t("profitPlaceholder") : t("expensePlaceholder");
+      submitBtn.textContent = isProfit ? t("addProfit") : t("addExpense");
+      listTitle.textContent = isProfit ? t("dateWiseProfit") : t("dateWiseExpenses");
+      pendingTileLabel.textContent = isProfit ? t("outstanding") : t("debt");
+      pendingModeBtn.textContent = isProfit ? t("outstandingBtn") : t("debtBtn");
+      pendingFilterPill.textContent = isProfit ? t("outstanding") : t("debt");
 
       errorMsg.textContent = "";
       userManuallyPickedSection = false;
-      detectHint.textContent = "Auto-detects as you type";
+      detectHint.textContent = t("autoDetectHint");
       detectHint.classList.remove("manual");
       populateSectionOptions();
     }
@@ -3152,6 +3268,7 @@
         localStorage.removeItem(PROFIT_STORAGE_KEY);
         localStorage.removeItem(BUDGET_STORAGE_KEY);
         localStorage.removeItem(THEME_STORAGE_KEY);
+        localStorage.removeItem(LANG_STORAGE_KEY);
       } catch (e) {}
 
       expenses = [];
@@ -3168,12 +3285,14 @@
       dateInput.value = getLocalDateString(0);
       calcFromDate.value = getMonthStartDateString();
       calcToDate.value = getLocalDateString(0);
+      if (typeof syncDateDisplays === "function") syncDateDisplays();
 
       modeFilter.querySelectorAll(".filter-pill").forEach((el) => {
         el.classList.toggle("active", el.dataset.filter === "All");
       });
 
       applyTheme("light");
+      if (typeof applyLanguage === "function") applyLanguage("en", true);
       updateModeToggleUI();
       updateTabUI();
       if (typeof syncNowToCloud === "function") syncNowToCloud(false);
@@ -3697,6 +3816,7 @@
         profits: profits,
         monthlyBudgetLimit: monthlyBudgetLimit,
         currentTheme: currentTheme,
+        currentLanguage: currentLanguage,
         updatedAt: Date.now()
       };
     }
@@ -3748,6 +3868,7 @@
               })) : [];
               monthlyBudgetLimit = Math.max(0, Number(data.monthlyBudgetLimit) || 0);
               const cloudTheme = data.currentTheme && THEME_COLORS[data.currentTheme] ? data.currentTheme : "light";
+              const cloudLang = data.currentLanguage && I18N[data.currentLanguage] ? data.currentLanguage : currentLanguage;
 
               try {
                 localStorage.setItem(EXPENSE_STORAGE_KEY, JSON.stringify(expenses));
@@ -3757,6 +3878,7 @@
               } catch (e) {}
 
               applyTheme(cloudTheme);
+              applyLanguage(cloudLang, true);
               updateTabUI();
               render();
               isApplyingCloudData = false;
@@ -3969,8 +4091,338 @@
       });
     });
 
+    // ==================== MULTI-LANGUAGE SUPPORT ====================
+    const I18N = {
+      en: {
+        appTitle: "Budget Tracker",
+        moreFeatures: "More Features",
+        signInChip: "☁️ Sign In",
+        syncedChip: "☁️ Synced",
+        expensesTab: "💸 Expenses",
+        profitTab: "💰 Profit",
+        totalSpent: "Total Spent",
+        totalProfit: "Total Profit",
+        logExpense: "Log an Expense",
+        logProfit: "Log a Profit",
+        expensePrompt: "What did you spend on?",
+        profitPrompt: "Where did this profit come from?",
+        expensePlaceholder: "e.g., Coffee, Auto rickshaw, WiFi bill, Medicine",
+        profitPlaceholder: "e.g., Freelance project, Salary, Shop sale, Cashback",
+        addExpense: "Add Expense",
+        addProfit: "Add Profit",
+        dateWiseExpenses: "Date-Wise Expenses",
+        dateWiseProfit: "Date-Wise Profit",
+        debt: "Debt",
+        outstanding: "Outstanding",
+        debtBtn: "⏳ Debt",
+        outstandingBtn: "⏳ Outstanding",
+        onlineBtn: "💳 Online",
+        cashBtn: "💵 Cash",
+        allFilter: "All",
+        onlineFilter: "Online",
+        cashFilter: "Cash",
+        autoDetectHint: "Auto-detects as you type",
+        amountLabel: "Amount (₹)",
+        dateLabel: "Date",
+        sectionLabel: "Section",
+        paymentModeLabel: "Payment Mode",
+        menuAccount: "Account & Cloud Sync",
+        menuAccountSub: "Sign in to back up data",
+        menuBudget: "Set Budget",
+        menuBudgetSub: "Monthly spending limit",
+        menuProfitCalc: "Calculate Total Profit",
+        menuProfitCalcSub: "Date-to-date profit − expense",
+        menuTheme: "Set Theme",
+        menuThemeSub: "Light, Dark, Ocean, Sunset",
+        menuPending: "Outstandings & Debts",
+        menuPendingSub: "Money to receive & pay",
+        menuLanguage: "Change Language",
+        menuLanguageSub: "English, हिन्दी, मराठी",
+        menuReset: "Reset App",
+        menuResetSub: "Clear all saved data",
+        pageLanguageTitle: "Change Language",
+        langCardTitle: "Choose App Language",
+        langCardSub: "Select the language you are most comfortable with. Changes apply immediately and sync to your account.",
+        activeBadge: "Active",
+        welcomeTitle: "Welcome to Budget Tracker",
+        welcomeDesc: "Track your daily expenses, profits, debts, and monthly budgets cleanly in one place.",
+        welcomeNext: "Get Started →",
+        googleBtn: "Continue with Google",
+        logInTab: "Log In",
+        createAccountTab: "Create Account",
+        continueGuest: "Continue as Guest (This Device Only)",
+        backupPromptTitle: "Back Up Your Data?",
+        maybeLater: "Maybe Later",
+        signInNow: "Sign In Now"
+      },
+      hi: {
+        appTitle: "बजट ट्रैकर",
+        moreFeatures: "अन्य सुविधाएँ",
+        signInChip: "☁️ साइन इन",
+        syncedChip: "☁️ सिंक है",
+        expensesTab: "💸 खर्च",
+        profitTab: "💰 कमाई",
+        totalSpent: "कुल खर्च",
+        totalProfit: "कुल कमाई",
+        logExpense: "नया खर्च जोड़ें",
+        logProfit: "नई कमाई जोड़ें",
+        expensePrompt: "किस चीज़ पर खर्च किया?",
+        profitPrompt: "यह कमाई कहाँ से आई?",
+        expensePlaceholder: "जैसे: चाय, ऑटो, वाईफाई बिल, दवाई",
+        profitPlaceholder: "जैसे: सैलरी, दुकान बिक्री, फ्रीलांस, कैशबैक",
+        addExpense: "खर्च जोड़ें",
+        addProfit: "कमाई जोड़ें",
+        dateWiseExpenses: "तारीख के अनुसार खर्च",
+        dateWiseProfit: "तारीख के अनुसार कमाई",
+        debt: "उधार (देना)",
+        outstanding: "बकाया (लेना)",
+        debtBtn: "⏳ उधार",
+        outstandingBtn: "⏳ बकाया",
+        onlineBtn: "💳 ऑनलाइन",
+        cashBtn: "💵 नकद",
+        allFilter: "सभी",
+        onlineFilter: "ऑनलाइन",
+        cashFilter: "नकद",
+        autoDetectHint: "टाइप करते ही अपने-आप चुनेगा",
+        amountLabel: "राशि (₹)",
+        dateLabel: "तारीख",
+        sectionLabel: "श्रेणी",
+        paymentModeLabel: "भुगतान का तरीका",
+        menuAccount: "अकाउंट और क्लाउड सिंक",
+        menuAccountSub: "डेटा बैकअप के लिए साइन इन करें",
+        menuBudget: "बजट सेट करें",
+        menuBudgetSub: "मासिक खर्च की सीमा",
+        menuProfitCalc: "कुल मुनाफ़ा निकालें",
+        menuProfitCalcSub: "तारीख से तारीख कमाई − खर्च",
+        menuTheme: "थीम बदलें",
+        menuThemeSub: "लाइट, डार्क, ओशन, सनसेट",
+        menuPending: "बकाया और उधार",
+        menuPendingSub: "लेने और देने वाले पैसे",
+        menuLanguage: "भाषा बदलें",
+        menuLanguageSub: "English, हिन्दी, मराठी",
+        menuReset: "ऐप रीसेट करें",
+        menuResetSub: "सारा सेव डेटा मिटाएँ",
+        pageLanguageTitle: "भाषा बदलें",
+        langCardTitle: "ऐप की भाषा चुनें",
+        langCardSub: "अपनी पसंद की भाषा चुनें। बदलाव तुरंत लागू होंगे और आपके अकाउंट में सेव हो जाएंगे।",
+        activeBadge: "चयनित",
+        welcomeTitle: "बजट ट्रैकर में आपका स्वागत है",
+        welcomeDesc: "अपने रोज़ के खर्च, कमाई, उधार और मासिक बजट का हिसाब एक ही जगह आसानी से रखें।",
+        welcomeNext: "शुरू करें →",
+        googleBtn: "Google से जारी रखें",
+        logInTab: "लॉग इन",
+        createAccountTab: "नया अकाउंट",
+        continueGuest: "गेस्ट के रूप में जारी रखें (केवल इस फ़ोन पर)",
+        backupPromptTitle: "अपना डेटा बैकअप करें?",
+        maybeLater: "बाद में",
+        signInNow: "अभी साइन इन करें"
+      },
+      mr: {
+        appTitle: "बजेट ट्रॅकर",
+        moreFeatures: "इतर सुविधा",
+        signInChip: "☁️ साइन इन",
+        syncedChip: "☁️ सिंक आहे",
+        expensesTab: "💸 खर्च",
+        profitTab: "💰 उत्पन्न",
+        totalSpent: "एकूण खर्च",
+        totalProfit: "एकूण उत्पन्न",
+        logExpense: "नवीन खर्च नोंदवा",
+        logProfit: "नवीन उत्पन्न नोंदवा",
+        expensePrompt: "कशावर खर्च केला?",
+        profitPrompt: "हे उत्पन्न कोठून आले?",
+        expensePlaceholder: "उदा. चहा, रिक्षा, वायफाय बिल, औषध",
+        profitPlaceholder: "उदा. पगार, व्यवसाय, फ्रीलान्स, कॅशबॅक",
+        addExpense: "खर्च जोडा",
+        addProfit: "उत्पन्न जोडा",
+        dateWiseExpenses: "तारखेनुसार खर्च",
+        dateWiseProfit: "तारखेनुसार उत्पन्न",
+        debt: "उधारी (देणे)",
+        outstanding: "येणे बाकी",
+        debtBtn: "⏳ उधारी",
+        outstandingBtn: "⏳ येणे बाकी",
+        onlineBtn: "💳 ऑनलाइन",
+        cashBtn: "💵 रोख",
+        allFilter: "सर्व",
+        onlineFilter: "ऑनलाइन",
+        cashFilter: "रोख",
+        autoDetectHint: "टाइप करताच आपोआप निवडेल",
+        amountLabel: "रक्कम (₹)",
+        dateLabel: "तारीख",
+        sectionLabel: "विभाग",
+        paymentModeLabel: "पेमेंट पद्धत",
+        menuAccount: "अकाउंट आणि क्लाउड सिंक",
+        menuAccountSub: "डेटा बॅकअपसाठी साइन इन करा",
+        menuBudget: "बजेट सेट करा",
+        menuBudgetSub: "मासिक खर्चाची मर्यादा",
+        menuProfitCalc: "एकूण नफा मोजा",
+        menuProfitCalcSub: "तारखेनुसार उत्पन्न − खर्च",
+        menuTheme: "थीम बदला",
+        menuThemeSub: "लाइट, डार्क, ओशन, सनसेट",
+        menuPending: "येणे आणि देणे",
+        menuPendingSub: "घ्यायचे आणि द्यायचे पैसे",
+        menuLanguage: "भाषा बदला",
+        menuLanguageSub: "English, हिन्दी, मराठी",
+        menuReset: "अ‍ॅप रीसेट करा",
+        menuResetSub: "सर्व सेव्ह डेटा हटवा",
+        pageLanguageTitle: "भाषा बदला",
+        langCardTitle: "अ‍ॅपची भाषा निवडा",
+        langCardSub: "तुम्हाला सोयीची भाषा निवडा. बदल लगेच लागू होतील आणि अकाउंटमध्ये सेव्ह होतील.",
+        activeBadge: "सक्रिय",
+        welcomeTitle: "बजेट ट्रॅकरमध्ये स्वागत आहे",
+        welcomeDesc: "तुमचे रोजचे खर्च, उत्पन्न, उधारी आणि मासिक बजेट एकाच ठिकाणी सहज ठेवा.",
+        welcomeNext: "सुरू करा →",
+        googleBtn: "Google ने सुरू ठेवा",
+        logInTab: "लॉग इन",
+        createAccountTab: "नवीन अकाउंट",
+        continueGuest: "गेस्ट म्हणून पुढे जा (फक्त या फोनवर)",
+        backupPromptTitle: "डेटा बॅकअप करायचा का?",
+        maybeLater: "नंतर",
+        signInNow: "आत्ता साइन इन करा"
+      }
+    };
+
+    function t(key) {
+      const dict = I18N[currentLanguage] || I18N.en;
+      return dict[key] || I18N.en[key] || key;
+    }
+
+    const languageGrid = document.getElementById("language-grid");
+
+    function applyLanguage(langCode, skipSave) {
+      currentLanguage = I18N[langCode] ? langCode : "en";
+      document.documentElement.lang = currentLanguage;
+      if (!skipSave) saveSetting(LANG_STORAGE_KEY, currentLanguage);
+
+      // Update language cards active state
+      if (languageGrid) {
+        languageGrid.querySelectorAll(".theme-card").forEach((card) => {
+          const isActive = card.dataset.langChoice === currentLanguage;
+          card.classList.toggle("active", isActive);
+          const check = card.querySelector(".theme-check");
+          if (check) check.textContent = isActive ? t("activeBadge") : "";
+        });
+      }
+
+      // Update Home header & tabs
+      const homeH1 = document.querySelector("#page-home .header h1");
+      if (homeH1) homeH1.textContent = t("appTitle");
+      const expTabBtn = viewSwitcher.querySelector('[data-tab="expense"]');
+      const profTabBtn = viewSwitcher.querySelector('[data-tab="profit"]');
+      if (expTabBtn) expTabBtn.textContent = t("expensesTab");
+      if (profTabBtn) profTabBtn.textContent = t("profitTab");
+
+      // Update form labels & mode buttons
+      const amtLbl = document.querySelector('label[for="expense-amount"]');
+      const dtLbl = document.querySelector('label[for="expense-date"]');
+      const secLbl = document.querySelector('label[for="expense-section"]');
+      if (amtLbl) amtLbl.textContent = t("amountLabel");
+      if (dtLbl) dtLbl.textContent = t("dateLabel");
+      if (secLbl) secLbl.textContent = t("sectionLabel");
+
+      const onlineModeBtn = modeToggle.querySelector('[data-mode="Online"]');
+      const cashModeBtn = modeToggle.querySelector('[data-mode="Cash"]');
+      if (onlineModeBtn) onlineModeBtn.textContent = t("onlineBtn");
+      if (cashModeBtn) cashModeBtn.textContent = t("cashBtn");
+
+      const allPill = modeFilter.querySelector('[data-filter="All"]');
+      const onlinePill = modeFilter.querySelector('[data-filter="Online"]');
+      const cashPill = modeFilter.querySelector('[data-filter="Cash"]');
+      if (allPill) allPill.textContent = t("allFilter");
+      if (onlinePill) onlinePill.textContent = t("onlineFilter");
+      if (cashPill) cashPill.textContent = t("cashFilter");
+
+      // Update Drawer menu
+      const drawerTitleEl = document.querySelector(".drawer-title");
+      if (drawerTitleEl) drawerTitleEl.textContent = t("moreFeatures");
+
+      const setNavText = (selector, labelKey, subKey) => {
+        const btn = document.querySelector(selector);
+        if (!btn) return;
+        const lbl = btn.querySelector(".nav-label");
+        const sub = btn.querySelector(".nav-sub");
+        if (lbl && labelKey) lbl.textContent = t(labelKey);
+        if (sub && subKey) sub.textContent = t(subKey);
+      };
+      setNavText('[data-page="budget"]', "menuBudget", "menuBudgetSub");
+      setNavText('[data-page="profit-calc"]', "menuProfitCalc", "menuProfitCalcSub");
+      setNavText('[data-page="theme"]', "menuTheme", "menuThemeSub");
+      setNavText('[data-page="pending"]', "menuPending", "menuPendingSub");
+      setNavText('[data-page="language"]', "menuLanguage", "menuLanguageSub");
+      setNavText('#reset-app-btn', "menuReset", "menuResetSub");
+
+      // Update Language subpage & Welcome/Auth labels
+      const pageLangTitle = document.getElementById("page-language-title");
+      const langCardTitle = document.getElementById("lang-card-title");
+      const langCardSub = document.getElementById("lang-card-sub");
+      if (pageLangTitle) pageLangTitle.textContent = t("pageLanguageTitle");
+      if (langCardTitle) langCardTitle.textContent = t("langCardTitle");
+      if (langCardSub) langCardSub.textContent = t("langCardSub");
+
+      const welcomeTitleEl = document.querySelector(".welcome-title");
+      const welcomeDescEl = document.querySelector(".welcome-desc");
+      if (welcomeTitleEl) welcomeTitleEl.textContent = t("welcomeTitle");
+      if (welcomeDescEl) welcomeDescEl.textContent = t("welcomeDesc");
+      if (welcomeNextBtn) welcomeNextBtn.textContent = t("welcomeNext");
+
+      const gSpan = googleAuthBtn ? googleAuthBtn.querySelector("span") : null;
+      if (gSpan) gSpan.textContent = t("googleBtn");
+      const loginTabEl = authTabs ? authTabs.querySelector('[data-auth-mode="login"]') : null;
+      const signupTabEl = authTabs ? authTabs.querySelector('[data-auth-mode="signup"]') : null;
+      if (loginTabEl) loginTabEl.textContent = t("logInTab");
+      if (signupTabEl) signupTabEl.textContent = t("createAccountTab");
+      if (authGuestBtn) authGuestBtn.textContent = t("continueGuest");
+
+      const lpTitle = document.getElementById("login-prompt-title");
+      if (lpTitle) lpTitle.textContent = t("backupPromptTitle");
+      if (loginPromptLaterBtn) loginPromptLaterBtn.textContent = t("maybeLater");
+      if (loginPromptNowBtn) loginPromptNowBtn.textContent = t("signInNow");
+
+      if (!currentUser) {
+        headerAccountBtn.textContent = t("signInChip");
+        drawerAccountLabel.textContent = t("menuAccount");
+        drawerAccountSub.textContent = t("menuAccountSub");
+      } else {
+        headerAccountBtn.textContent = t("syncedChip");
+      }
+
+      updateTabUI();
+      render();
+    }
+
+    if (languageGrid) {
+      languageGrid.addEventListener("click", function (event) {
+        const card = event.target.closest(".theme-card");
+        if (!card || !card.dataset.langChoice) return;
+        applyLanguage(card.dataset.langChoice, false);
+      });
+    }
+
+    // Keep custom dd-mm-yyyy date displays in sync with native date pickers
+    const expenseDateDisplay = document.getElementById("expense-date-display");
+    const calcFromDateDisplay = document.getElementById("calc-from-date-display");
+    const calcToDateDisplay = document.getElementById("calc-to-date-display");
+
+    function syncDateDisplays() {
+      if (expenseDateDisplay) expenseDateDisplay.textContent = formatDDMMYYYY(dateInput.value) || "dd-mm-yyyy";
+      if (calcFromDateDisplay) calcFromDateDisplay.textContent = formatDDMMYYYY(calcFromDate.value) || "dd-mm-yyyy";
+      if (calcToDateDisplay) calcToDateDisplay.textContent = formatDDMMYYYY(calcToDate.value) || "dd-mm-yyyy";
+    }
+
+    [dateInput, calcFromDate, calcToDate].forEach((inp) => {
+      if (!inp) return;
+      inp.addEventListener("input", syncDateDisplays);
+      inp.addEventListener("change", syncDateDisplays);
+    });
+    if (datePresets) {
+      datePresets.addEventListener("click", function () {
+        setTimeout(syncDateDisplays, 0);
+      });
+    }
+
     // Initialize App
+    syncDateDisplays();
     applyTheme(currentTheme);
+    applyLanguage(currentLanguage, true);
     updateTabUI();
     updateAccountUI();
     render();
