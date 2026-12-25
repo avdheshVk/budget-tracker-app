@@ -1251,6 +1251,146 @@
       color: #fca5a5;
     }
 
+    /* First-Launch Welcome Onboarding Screen */
+    .welcome-screen {
+      min-height: calc(100dvh - 48px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 4px 20px;
+      gap: 22px;
+    }
+
+    .welcome-top {
+      text-align: center;
+      padding-top: 8px;
+      margin-bottom: 18px;
+    }
+
+    .welcome-app-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      color: #ffffff;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(15, 118, 110, 0.28);
+    }
+
+    .welcome-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .welcome-desc {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .welcome-features {
+      display: grid;
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .welcome-feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .welcome-feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .welcome-feature-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .welcome-feature-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .welcome-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 4px;
+    }
+
+    .welcome-next-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 15px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25);
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .welcome-next-btn:active {
+      transform: scale(0.99);
+    }
+
+    .welcome-login-link {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .welcome-login-link strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .modal-primary-btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 11px 14px;
+      cursor: pointer;
+    }
+
     /* Cloud Account & Login Page Styles */
     .account-chip {
       display: inline-flex;
@@ -1633,6 +1773,19 @@
       </div>
     </div>
   </div>
+
+  <!-- Post-Onboarding Login Prompt Modal -->
+  <div class="modal-backdrop" id="login-prompt-modal" role="dialog" aria-modal="true" aria-labelledby="login-prompt-title">
+    <div class="modal-box">
+      <div style="font-size:2rem;margin-bottom:6px;">☁️</div>
+      <h2 class="modal-title" id="login-prompt-title">Back Up Your Data?</h2>
+      <p class="modal-msg">Sign in with Google or Email now so your expenses, profits, and debts stay safe even if you uninstall the app or switch phones.</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel-btn" id="login-prompt-later-btn">Maybe Later</button>
+        <button type="button" class="modal-primary-btn" id="login-prompt-now-btn">Sign In Now</button>
+      </div>
+    </div>
+  </div>
   <!-- Clean Three-Line Navigation Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
   <aside class="drawer" id="menu-drawer" aria-label="More features menu">
@@ -1710,6 +1863,50 @@
   </aside>
 
   <main class="app">
+    <!-- ==================== PAGE 0: WELCOME ONBOARDING ==================== -->
+    <div id="page-welcome" class="hidden">
+      <div class="welcome-screen">
+        <div>
+          <div class="welcome-top">
+            <div class="welcome-app-icon" aria-hidden="true">₹</div>
+            <h1 class="welcome-title">Welcome to Budget Tracker</h1>
+            <p class="welcome-desc">Track your daily expenses, profits, debts, and monthly budgets cleanly in one place.</p>
+          </div>
+
+          <div class="welcome-features">
+            <div class="welcome-feature-item">
+              <div class="welcome-feature-icon" aria-hidden="true">💸</div>
+              <div>
+                <div class="welcome-feature-title">Expenses &amp; Profit Split</div>
+                <div class="welcome-feature-sub">Organize Online, Cash, Debt, and Outstanding amounts automatically.</div>
+              </div>
+            </div>
+
+            <div class="welcome-feature-item">
+              <div class="welcome-feature-icon" aria-hidden="true">🎯</div>
+              <div>
+                <div class="welcome-feature-title">Smart Budgets &amp; Profit Calc</div>
+                <div class="welcome-feature-sub">Set monthly spending limits and check net profit for any date range.</div>
+              </div>
+            </div>
+
+            <div class="welcome-feature-item">
+              <div class="welcome-feature-icon" aria-hidden="true">☁️</div>
+              <div>
+                <div class="welcome-feature-title">Automatic Cloud Backup</div>
+                <div class="welcome-feature-sub">Sign in anytime so your data is never lost after reinstalling.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="welcome-bottom">
+          <button type="button" class="welcome-next-btn" id="welcome-next-btn">Get Started →</button>
+          <button type="button" class="welcome-login-link" id="welcome-login-btn">Already have an account? <strong>Log In</strong></button>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== PAGE 1: HOME ==================== -->
     <div id="page-home">
       <header class="header">
@@ -2426,7 +2623,8 @@
       "profit-calc": document.getElementById("page-profit-calc"),
       theme: document.getElementById("page-theme"),
       pending: document.getElementById("page-pending"),
-      account: document.getElementById("page-account")
+      account: document.getElementById("page-account"),
+      welcome: document.getElementById("page-welcome")
     };
 
     const themeColorMeta = document.getElementById("theme-color-meta");
@@ -3594,10 +3792,11 @@
           currentUser = user || null;
           updateAccountUI();
           if (currentUser) {
-            if (autoOpenedAuthOnStart && currentPage === "account") {
+            if (autoOpenedAuthOnStart && (currentPage === "account" || currentPage === "welcome")) {
               autoOpenedAuthOnStart = false;
               showPage("home");
             }
+            closeLoginPromptModal();
             loadCloudDataForUser(currentUser);
           }
         });
@@ -3776,14 +3975,55 @@
     updateAccountUI();
     render();
 
-    // On a brand-new install (no local data and not yet in Guest Mode), show Login screen first
+    // First-Launch Welcome Onboarding & Post-Welcome Login Prompt
+    const welcomeNextBtn = document.getElementById("welcome-next-btn");
+    const welcomeLoginBtn = document.getElementById("welcome-login-btn");
+    const loginPromptModal = document.getElementById("login-prompt-modal");
+    const loginPromptLaterBtn = document.getElementById("login-prompt-later-btn");
+    const loginPromptNowBtn = document.getElementById("login-prompt-now-btn");
+
+    function closeLoginPromptModal() {
+      loginPromptModal.classList.remove("open");
+    }
+
+    welcomeNextBtn.addEventListener("click", function () {
+      autoOpenedAuthOnStart = false;
+      try { localStorage.setItem(GUEST_MODE_KEY, "1"); } catch (e) {}
+      showPage("home");
+      if (!currentUser) {
+        setTimeout(function () {
+          if (!currentUser && currentPage === "home") {
+            loginPromptModal.classList.add("open");
+          }
+        }, 350);
+      }
+    });
+
+    welcomeLoginBtn.addEventListener("click", function () {
+      autoOpenedAuthOnStart = false;
+      try { localStorage.setItem(GUEST_MODE_KEY, "1"); } catch (e) {}
+      setAuthMode("login");
+      showPage("account");
+    });
+
+    loginPromptLaterBtn.addEventListener("click", closeLoginPromptModal);
+    loginPromptModal.addEventListener("click", function (event) {
+      if (event.target === loginPromptModal) closeLoginPromptModal();
+    });
+
+    loginPromptNowBtn.addEventListener("click", function () {
+      closeLoginPromptModal();
+      showPage("account");
+    });
+
+    // On a brand-new install (no local data and onboarding not yet seen), show Welcome screen first
     (function () {
-      let guestAccepted = false;
-      try { guestAccepted = localStorage.getItem(GUEST_MODE_KEY) === "1"; } catch (e) {}
+      let onboardingSeen = false;
+      try { onboardingSeen = localStorage.getItem(GUEST_MODE_KEY) === "1"; } catch (e) {}
       const hasLocalData = expenses.length > 0 || profits.length > 0 || monthlyBudgetLimit > 0;
-      if (!guestAccepted && !hasLocalData && !currentUser) {
+      if (!onboardingSeen && !hasLocalData && !currentUser) {
         autoOpenedAuthOnStart = true;
-        showPage("account");
+        showPage("welcome");
       }
     })();
   </script>
