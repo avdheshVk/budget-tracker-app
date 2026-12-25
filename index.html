@@ -2003,7 +2003,7 @@
           <div class="split-tile">
             <div class="split-tile-label">
               <span class="split-dot dot-online"></span>
-              Online
+              <span id="online-tile-label">Online</span>
             </div>
             <div class="split-amount" id="online-total-display">₹0.00</div>
             <div class="split-sub" id="online-meta-display">0% · 0 txns</div>
@@ -2012,7 +2012,7 @@
           <div class="split-tile">
             <div class="split-tile-label">
               <span class="split-dot dot-cash"></span>
-              Cash
+              <span id="cash-tile-label">Cash</span>
             </div>
             <div class="split-amount" id="cash-total-display">₹0.00</div>
             <div class="split-sub" id="cash-meta-display">0% · 0 txns</div>
@@ -2087,7 +2087,7 @@
           </div>
 
           <div class="form-group">
-            <label>Payment Mode</label>
+            <label id="payment-mode-label">Payment Mode</label>
             <div class="mode-toggle" id="mode-toggle" role="group" aria-label="Payment mode">
               <button type="button" class="mode-btn active-online" data-mode="Online" aria-pressed="true">
                 💳 Online
@@ -2329,7 +2329,7 @@
 
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">📥 Money to Receive (Outstandings)</h2>
+          <h2 class="card-title" id="pending-receive-title">📥 Money to Receive (Outstandings)</h2>
         </div>
         <div id="outstandings-list">
           <p class="empty-state">All clear — no pending outstandings!</p>
@@ -2338,7 +2338,7 @@
 
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">📤 Money to Pay (Debts)</h2>
+          <h2 class="card-title" id="pending-pay-title">📤 Money to Pay (Debts)</h2>
         </div>
         <div id="debts-list">
           <p class="empty-state">All clear — no pending debts!</p>
@@ -2502,6 +2502,7 @@
     const BUDGET_STORAGE_KEY = "personal_budget_tracker_budget_v1";
     const THEME_STORAGE_KEY = "personal_budget_tracker_theme_v1";
     const LANG_STORAGE_KEY = "personal_budget_tracker_lang_v1";
+    const UPDATED_AT_KEY = "personal_budget_tracker_updated_at_v1";
 
     const THEME_COLORS = {
       light: "#0f766e",
@@ -2671,8 +2672,8 @@
       const today = getLocalDateString(0);
       const yesterday = getLocalDateString(-1);
       const formatted = formatDDMMYYYY(dateStr);
-      if (dateStr === today) return `Today · ${formatted}`;
-      if (dateStr === yesterday) return `Yesterday · ${formatted}`;
+      if (dateStr === today) return `${t("todayLabel")} · ${formatted}`;
+      if (dateStr === yesterday) return `${t("yesterdayLabel")} · ${formatted}`;
       return formatted;
     }
 
@@ -2702,6 +2703,7 @@
     function saveItems(key, items) {
       try {
         localStorage.setItem(key, JSON.stringify(items));
+        localStorage.setItem(UPDATED_AT_KEY, String(Date.now()));
       } catch (e) {}
       if (typeof scheduleCloudSync === "function") scheduleCloudSync();
     }
@@ -2718,6 +2720,7 @@
     function saveSetting(key, val) {
       try {
         localStorage.setItem(key, String(val));
+        localStorage.setItem(UPDATED_AT_KEY, String(Date.now()));
       } catch (e) {}
       if (typeof scheduleCloudSync === "function") scheduleCloudSync();
     }
@@ -2859,12 +2862,12 @@
       drawerBackdrop.classList.remove("open");
     }
 
-    function applyTheme(themeName) {
+    function applyTheme(themeName, skipSave) {
       const valid = THEME_COLORS[themeName] ? themeName : "light";
       currentTheme = valid;
       document.body.setAttribute("data-theme", valid);
       themeColorMeta.setAttribute("content", THEME_COLORS[valid]);
-      saveSetting(THEME_STORAGE_KEY, valid);
+      if (!skipSave) saveSetting(THEME_STORAGE_KEY, valid);
 
       themeGrid.querySelectorAll(".theme-card").forEach((card) => {
         const isActive = card.dataset.themeChoice === valid;
@@ -3058,12 +3061,13 @@
 
       totalDisplay.textContent = formatCurrency(total);
       const count = activeItems.length;
-      const noun = isProfit ? (count === 1 ? "entry" : "entries") : (count === 1 ? "expense" : "expenses");
-      countDisplay.textContent = `${count} ${noun} logged`;
+      countDisplay.textContent = isProfit
+        ? `${count} ${t("profitLoggedSuffix")}`
+        : `${count} ${t("expenseLoggedSuffix")}`;
 
       const uniqueDates = new Set(activeItems.map((e) => e.date || getLocalDateString(0)));
       const dayCount = uniqueDates.size;
-      daysDisplay.textContent = dayCount === 1 ? "1 day tracked" : `${dayCount} days tracked`;
+      daysDisplay.textContent = `${dayCount} ${t("daysTrackedSuffix")}`;
 
       const onlinePct = total > 0 ? Math.round((onlineTotal / total) * 100) : 0;
       const cashPct = total > 0 ? Math.round((cashTotal / total) * 100) : 0;
@@ -3097,12 +3101,9 @@
         const empty = document.createElement("p");
         empty.className = "empty-state";
         if (count === 0) {
-          empty.textContent = isProfit
-            ? "No profit logged yet — add your first entry above!"
-            : "No expenses yet — add your first one above!";
+          empty.textContent = isProfit ? t("emptyProfit") : t("emptyExpense");
         } else {
-          const filterLabel = activeModeFilter === "Pending" ? (isProfit ? "outstanding" : "debt") : activeModeFilter.toLowerCase();
-          empty.textContent = `No ${filterLabel} ${isProfit ? "profit entries" : "expenses"} logged yet.`;
+          empty.textContent = isProfit ? t("emptyFilteredProfit") : t("emptyFilteredExpense");
         }
         expenseGroups.appendChild(empty);
         return;
@@ -3163,13 +3164,13 @@
             const modeSpan = document.createElement("span");
             if (item.paymentMode === "Cash") {
               modeSpan.className = "mode-pill mode-pill-cash";
-              modeSpan.textContent = "💵 Cash";
+              modeSpan.textContent = t("cashBtn");
             } else if (item.paymentMode === "Pending") {
               modeSpan.className = "mode-pill mode-pill-pending";
-              modeSpan.textContent = isProfit ? "⏳ Outstanding" : "⏳ Debt";
+              modeSpan.textContent = isProfit ? t("outstandingBtn") : t("debtBtn");
             } else {
               modeSpan.className = "mode-pill mode-pill-online";
-              modeSpan.textContent = "💳 Online";
+              modeSpan.textContent = t("onlineBtn");
             }
 
             pillRow.appendChild(pillSpan);
@@ -3179,7 +3180,7 @@
               const settleBtn = document.createElement("button");
               settleBtn.type = "button";
               settleBtn.className = "settle-btn";
-              settleBtn.textContent = isProfit ? "✓ Received" : "✓ Paid";
+              settleBtn.textContent = isProfit ? t("receivedBtn") : t("paidBtn");
               settleBtn.dataset.settleId = String(item.id);
               pillRow.appendChild(settleBtn);
             }
@@ -3489,7 +3490,7 @@
     function openDeleteModal(item) {
       pendingDeleteId = item.id;
       const isProfit = activeTab === "profit";
-      deleteModalTitle.textContent = isProfit ? "Delete Profit?" : "Delete Expense?";
+      deleteModalTitle.textContent = isProfit ? t("deleteProfitTitle") : t("deleteExpenseTitle");
       deleteModalMsg.textContent = "";
       deleteModalMsg.append("Are you sure you want to delete ");
       const strong = document.createElement("strong");
@@ -3574,7 +3575,7 @@
           const settleBtn = document.createElement("button");
           settleBtn.type = "button";
           settleBtn.className = "settle-btn";
-          settleBtn.textContent = isProfit ? "✓ Received" : "✓ Paid";
+          settleBtn.textContent = isProfit ? t("receivedBtn") : t("paidBtn");
           settleBtn.dataset.settleId = String(item.id);
           settleBtn.dataset.settleType = type;
 
@@ -3632,7 +3633,7 @@
       pendingSettleId = item.id;
       pendingSettleType = type || activeTab;
       const isProfit = pendingSettleType === "profit";
-      settleModalTitle.textContent = isProfit ? "Mark Outstanding Received" : "Clear Debt";
+      settleModalTitle.textContent = isProfit ? t("settleProfitTitle") : t("settleDebtTitle");
       settleModalMsg.textContent = "";
       settleModalMsg.append(isProfit ? "How did you receive " : "How did you pay ");
       const strong = document.createElement("strong");
@@ -3745,6 +3746,15 @@
     const logoutModal = document.getElementById("logout-modal");
     const logoutCancelBtn = document.getElementById("logout-cancel-btn");
     const logoutConfirmBtn = document.getElementById("logout-confirm-btn");
+    const welcomeNextBtn = document.getElementById("welcome-next-btn");
+    const welcomeLoginBtn = document.getElementById("welcome-login-btn");
+    const loginPromptModal = document.getElementById("login-prompt-modal");
+    const loginPromptLaterBtn = document.getElementById("login-prompt-later-btn");
+    const loginPromptNowBtn = document.getElementById("login-prompt-now-btn");
+
+    function closeLoginPromptModal() {
+      if (loginPromptModal) loginPromptModal.classList.remove("open");
+    }
 
     function showAuthMessage(el, text, type) {
       if (!el) return;
@@ -3827,7 +3837,7 @@
       if (syncTimer) clearTimeout(syncTimer);
       syncTimer = setTimeout(function () {
         syncNowToCloud(false);
-      }, 450);
+      }, 150);
     }
 
     function syncNowToCloud(showBanner) {
@@ -3855,8 +3865,11 @@
               (Array.isArray(data.profits) && data.profits.length > 0) ||
               (Number(data.monthlyBudgetLimit) > 0);
             const localHasData = expenses.length > 0 || profits.length > 0 || monthlyBudgetLimit > 0;
+            let localUpdatedAt = 0;
+            try { localUpdatedAt = Number(localStorage.getItem(UPDATED_AT_KEY)) || 0; } catch (e) {}
+            const cloudUpdatedAt = Number(data.updatedAt) || 0;
 
-            if (cloudHasData || !localHasData) {
+            if (!localHasData || (cloudHasData && cloudUpdatedAt >= localUpdatedAt)) {
               isApplyingCloudData = true;
               expenses = Array.isArray(data.expenses) ? data.expenses.map((item) => ({
                 ...item,
@@ -3875,9 +3888,11 @@
                 localStorage.setItem(PROFIT_STORAGE_KEY, JSON.stringify(profits));
                 localStorage.setItem(BUDGET_STORAGE_KEY, String(monthlyBudgetLimit));
                 localStorage.setItem(THEME_STORAGE_KEY, cloudTheme);
+                localStorage.setItem(LANG_STORAGE_KEY, cloudLang);
+                localStorage.setItem(UPDATED_AT_KEY, String(cloudUpdatedAt || Date.now()));
               } catch (e) {}
 
-              applyTheme(cloudTheme);
+              applyTheme(cloudTheme, true);
               applyLanguage(cloudLang, true);
               updateTabUI();
               render();
@@ -4153,7 +4168,29 @@
         continueGuest: "Continue as Guest (This Device Only)",
         backupPromptTitle: "Back Up Your Data?",
         maybeLater: "Maybe Later",
-        signInNow: "Sign In Now"
+        signInNow: "Sign In Now",
+        todayLabel: "Today",
+        yesterdayLabel: "Yesterday",
+        expenseLoggedSuffix: "logged",
+        profitLoggedSuffix: "logged",
+        daysTrackedSuffix: "day(s) tracked",
+        emptyExpense: "No expenses yet — add your first one above!",
+        emptyProfit: "No profit logged yet — add your first entry above!",
+        emptyFilteredExpense: "No matching expenses logged yet.",
+        emptyFilteredProfit: "No matching profit entries logged yet.",
+        paidBtn: "✓ Paid",
+        receivedBtn: "✓ Received",
+        pendingReceiveTitle: "📥 Money to Receive (Outstandings)",
+        pendingPayTitle: "📤 Money to Pay (Debts)",
+        fromDateLabel: "From Date",
+        toDateLabel: "To Date",
+        cancelBtn: "Cancel",
+        deleteBtn: "Delete",
+        deleteExpenseTitle: "Delete Expense?",
+        deleteProfitTitle: "Delete Profit?",
+        settleDebtTitle: "Clear Debt",
+        settleProfitTitle: "Mark Outstanding Received",
+        pageAccountTitle: "Account & Sync" 
       },
       hi: {
         appTitle: "बजट ट्रैकर",
@@ -4215,7 +4252,29 @@
         continueGuest: "गेस्ट के रूप में जारी रखें (केवल इस फ़ोन पर)",
         backupPromptTitle: "अपना डेटा बैकअप करें?",
         maybeLater: "बाद में",
-        signInNow: "अभी साइन इन करें"
+        signInNow: "अभी साइन इन करें",
+        todayLabel: "आज",
+        yesterdayLabel: "कल",
+        expenseLoggedSuffix: "खर्च दर्ज",
+        profitLoggedSuffix: "कमाई दर्ज",
+        daysTrackedSuffix: "दिन ट्रैक किए",
+        emptyExpense: "अभी कोई खर्च नहीं है — ऊपर पहला खर्च जोड़ें!",
+        emptyProfit: "अभी कोई कमाई नहीं है — ऊपर पहली कमाई जोड़ें!",
+        emptyFilteredExpense: "इस श्रेणी में अभी कोई खर्च नहीं है।",
+        emptyFilteredProfit: "इस श्रेणी में अभी कोई कमाई नहीं है।",
+        paidBtn: "✓ भुगतान किया",
+        receivedBtn: "✓ मिल गए",
+        pendingReceiveTitle: "📥 लेने वाले पैसे (बकाया)",
+        pendingPayTitle: "📤 देने वाले पैसे (उधार)",
+        fromDateLabel: "शुरुआती तारीख",
+        toDateLabel: "अंतिम तारीख",
+        cancelBtn: "रद्द करें",
+        deleteBtn: "हटाएँ",
+        deleteExpenseTitle: "खर्च हटाएँ?",
+        deleteProfitTitle: "कमाई हटाएँ?",
+        settleDebtTitle: "उधार चुकाएँ",
+        settleProfitTitle: "बकाया प्राप्त हुआ",
+        pageAccountTitle: "अकाउंट और सिंक" 
       },
       mr: {
         appTitle: "बजेट ट्रॅकर",
@@ -4277,7 +4336,29 @@
         continueGuest: "गेस्ट म्हणून पुढे जा (फक्त या फोनवर)",
         backupPromptTitle: "डेटा बॅकअप करायचा का?",
         maybeLater: "नंतर",
-        signInNow: "आत्ता साइन इन करा"
+        signInNow: "आत्ता साइन इन करा",
+        todayLabel: "आज",
+        yesterdayLabel: "काल",
+        expenseLoggedSuffix: "खर्च नोंद",
+        profitLoggedSuffix: "उत्पन्न नोंद",
+        daysTrackedSuffix: "दिवस नोंदवले",
+        emptyExpense: "अद्याप कोणताही खर्च नाही — वर पहिला खर्च जोडा!",
+        emptyProfit: "अद्याप कोणतेही उत्पन्न नाही — वर पहिले उत्पन्न जोडा!",
+        emptyFilteredExpense: "या प्रकारात अद्याप कोणताही खर्च नाही.",
+        emptyFilteredProfit: "या प्रकारात अद्याप कोणतेही उत्पन्न नाही.",
+        paidBtn: "✓ भरले",
+        receivedBtn: "✓ मिळाले",
+        pendingReceiveTitle: "📥 येणे बाकी पैसे",
+        pendingPayTitle: "📤 देणे बाकी (उधारी)",
+        fromDateLabel: "पासून तारीख",
+        toDateLabel: "पर्यंत तारीख",
+        cancelBtn: "रद्द करा",
+        deleteBtn: "हटवा",
+        deleteExpenseTitle: "खर्च हटवायचा का?",
+        deleteProfitTitle: "उत्पन्न हटवायचे का?",
+        settleDebtTitle: "उधारी फेडली",
+        settleProfitTitle: "येणे बाकी मिळाले",
+        pageAccountTitle: "अकाउंट आणि सिंक" 
       }
     };
 
@@ -4315,9 +4396,42 @@
       const amtLbl = document.querySelector('label[for="expense-amount"]');
       const dtLbl = document.querySelector('label[for="expense-date"]');
       const secLbl = document.querySelector('label[for="expense-section"]');
+      const payModeLbl = document.getElementById("payment-mode-label");
+      const onlineTileLbl = document.getElementById("online-tile-label");
+      const cashTileLbl = document.getElementById("cash-tile-label");
       if (amtLbl) amtLbl.textContent = t("amountLabel");
       if (dtLbl) dtLbl.textContent = t("dateLabel");
       if (secLbl) secLbl.textContent = t("sectionLabel");
+      if (payModeLbl) payModeLbl.textContent = t("paymentModeLabel");
+      if (onlineTileLbl) onlineTileLbl.textContent = t("onlineFilter");
+      if (cashTileLbl) cashTileLbl.textContent = t("cashFilter");
+
+      // Subpage headers & labels
+      const setH1 = (sel, key) => { const el = document.querySelector(sel); if (el) el.textContent = t(key); };
+      setH1("#page-budget .header h1", "menuBudget");
+      setH1("#page-profit-calc .header h1", "menuProfitCalc");
+      setH1("#page-theme .header h1", "menuTheme");
+      setH1("#page-pending .header h1", "menuPending");
+      setH1("#page-account .header h1", "pageAccountTitle");
+
+      const prTitle = document.getElementById("pending-receive-title");
+      const ppTitle = document.getElementById("pending-pay-title");
+      if (prTitle) prTitle.textContent = t("pendingReceiveTitle");
+      if (ppTitle) ppTitle.textContent = t("pendingPayTitle");
+
+      const fromLbl = document.querySelector('label[for="calc-from-date"]');
+      const toLbl = document.querySelector('label[for="calc-to-date"]');
+      if (fromLbl) fromLbl.textContent = t("fromDateLabel");
+      if (toLbl) toLbl.textContent = t("toDateLabel");
+
+      // Modal buttons
+      if (deleteCancelBtn) deleteCancelBtn.textContent = t("cancelBtn");
+      if (deleteConfirmBtn) deleteConfirmBtn.textContent = t("deleteBtn");
+      if (settleOnlineBtn) settleOnlineBtn.textContent = t("onlineBtn");
+      if (settleCashBtn) settleCashBtn.textContent = t("cashBtn");
+      if (settleCancelBtn) settleCancelBtn.textContent = t("cancelBtn");
+      if (resetCancelBtn) resetCancelBtn.textContent = t("cancelBtn");
+      if (logoutCancelBtn) logoutCancelBtn.textContent = t("cancelBtn");
 
       const onlineModeBtn = modeToggle.querySelector('[data-mode="Online"]');
       const cashModeBtn = modeToggle.querySelector('[data-mode="Cash"]');
@@ -4421,22 +4535,13 @@
 
     // Initialize App
     syncDateDisplays();
-    applyTheme(currentTheme);
+    applyTheme(currentTheme, true);
     applyLanguage(currentLanguage, true);
     updateTabUI();
     updateAccountUI();
     render();
 
     // First-Launch Welcome Onboarding & Post-Welcome Login Prompt
-    const welcomeNextBtn = document.getElementById("welcome-next-btn");
-    const welcomeLoginBtn = document.getElementById("welcome-login-btn");
-    const loginPromptModal = document.getElementById("login-prompt-modal");
-    const loginPromptLaterBtn = document.getElementById("login-prompt-later-btn");
-    const loginPromptNowBtn = document.getElementById("login-prompt-now-btn");
-
-    function closeLoginPromptModal() {
-      loginPromptModal.classList.remove("open");
-    }
 
     welcomeNextBtn.addEventListener("click", function () {
       autoOpenedAuthOnStart = false;
