@@ -294,8 +294,8 @@
 
     .split-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-top: 14px;
     }
 
@@ -303,37 +303,46 @@
       background-color: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 12px;
-      padding: 11px;
+      padding: 10px 9px;
+      min-width: 0;
     }
 
     .split-tile-label {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
+      gap: 5px;
+      font-size: 11px;
       font-weight: 600;
       opacity: 0.92;
       margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .split-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .dot-online { background-color: #5eead4; }
     .dot-cash { background-color: #fcd34d; }
+    .dot-pending { background-color: #fda4af; }
 
     .split-amount {
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .split-sub {
-      font-size: 11px;
-      opacity: 0.85;
+      font-size: 10.5px;
+      opacity: 0.86;
       margin-top: 2px;
     }
 
@@ -354,6 +363,12 @@
 
     .split-bar-cash {
       background-color: #fcd34d;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .split-bar-pending {
+      background-color: #fda4af;
       width: 0%;
       transition: width 0.25s ease;
     }
@@ -497,14 +512,14 @@
 
     .mode-toggle {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
     }
 
     .mode-btn {
       min-height: 44px;
-      padding: 10px 12px;
-      font-size: 14px;
+      padding: 9px 6px;
+      font-size: 13px;
       font-weight: 600;
       font-family: inherit;
       border-radius: 10px;
@@ -513,6 +528,17 @@
       color: var(--text-label);
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active-pending {
+      background-color: rgba(225, 29, 72, 0.1);
+      border-color: #e11d48;
+      color: #be123c;
+    }
+
+    body[data-theme="dark"] .mode-btn.active-pending {
+      color: #fda4af;
     }
 
     .mode-btn.active-online {
@@ -715,6 +741,36 @@
 
     body[data-theme="dark"] .mode-pill-cash {
       color: #fbbf24;
+    }
+
+    .mode-pill-pending {
+      background-color: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+
+    body[data-theme="dark"] .mode-pill-pending {
+      background-color: rgba(225, 29, 72, 0.2);
+      color: #fda4af;
+      border-color: rgba(253, 164, 175, 0.35);
+    }
+
+    .settle-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--accent-soft-border);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .settle-btn:hover {
+      background-color: var(--accent);
+      color: #ffffff;
     }
 
     .expense-right {
@@ -1072,9 +1128,184 @@
       font-weight: 700;
       color: var(--accent);
     }
+
+    /* 10. Delete Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      transform: scale(0.95);
+      transition: transform 0.18s ease;
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 8px;
+    }
+
+    .modal-msg {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .modal-msg strong {
+      color: var(--text-strong);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-cancel-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-label);
+      background-color: var(--filter-bg);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .modal-delete-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #ffffff;
+      background-color: #dc2626;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .modal-delete-btn:hover {
+      background-color: #b91c1c;
+    }
+
+    .nav-item.danger {
+      border-color: rgba(220, 38, 38, 0.25);
+      background-color: rgba(220, 38, 38, 0.05);
+      color: #dc2626;
+      margin-top: 6px;
+    }
+
+    .nav-item.danger:hover {
+      border-color: #dc2626;
+      background-color: rgba(220, 38, 38, 0.12);
+    }
+
+    .nav-item.danger .nav-label,
+    .nav-item.danger .nav-arrow {
+      color: #dc2626;
+    }
+
+    .nav-item.danger .nav-sub {
+      color: #ef4444;
+      opacity: 0.85;
+    }
+
+    body[data-theme="dark"] .nav-item.danger,
+    body[data-theme="dark"] .nav-item.danger .nav-label,
+    body[data-theme="dark"] .nav-item.danger .nav-arrow {
+      color: #f87171;
+    }
+
+    body[data-theme="dark"] .nav-item.danger .nav-sub {
+      color: #fca5a5;
+    }
+
+    .modal-step-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #dc2626;
+      background-color: #fee2e2;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body data-theme="light">
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-box">
+      <h2 class="modal-title" id="delete-modal-title">Delete Expense?</h2>
+      <p class="modal-msg" id="delete-modal-msg">Are you sure you want to delete this entry?</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel-btn" id="delete-cancel-btn">Cancel</button>
+        <button type="button" class="modal-delete-btn" id="delete-confirm-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two-Step Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-box">
+      <span class="modal-step-badge" id="reset-step-badge">Step 1 of 2</span>
+      <h2 class="modal-title" id="reset-modal-title">Reset App?</h2>
+      <p class="modal-msg" id="reset-modal-msg">
+        This will permanently erase all your expenses, profits, monthly budget, and theme settings.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel-btn" id="reset-cancel-btn">Cancel</button>
+        <button type="button" class="modal-delete-btn" id="reset-confirm-btn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settle Debt / Outstanding Modal -->
+  <div class="modal-backdrop" id="settle-modal" role="dialog" aria-modal="true" aria-labelledby="settle-modal-title">
+    <div class="modal-box">
+      <h2 class="modal-title" id="settle-modal-title">Clear Debt</h2>
+      <p class="modal-msg" id="settle-modal-msg">How did you settle this amount?</p>
+      <div class="modal-actions" style="margin-bottom: 10px;">
+        <button type="button" class="mode-btn active-online" id="settle-online-btn">💳 Online</button>
+        <button type="button" class="mode-btn active-cash" id="settle-cash-btn">💵 Cash</button>
+      </div>
+      <button type="button" class="modal-cancel-btn" id="settle-cancel-btn" style="width: 100%;">Cancel</button>
+    </div>
+  </div>
   <!-- Clean Three-Line Navigation Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
   <aside class="drawer" id="menu-drawer" aria-label="More features menu">
@@ -1112,6 +1343,28 @@
           <span class="nav-text">
             <span class="nav-label">Set Theme</span>
             <span class="nav-sub">Light, Dark, Ocean, Sunset</span>
+          </span>
+        </span>
+        <span class="nav-arrow">›</span>
+      </button>
+
+      <button type="button" class="nav-item" data-page="pending">
+        <span class="nav-item-left">
+          <span class="nav-icon">📋</span>
+          <span class="nav-text">
+            <span class="nav-label">Outstandings &amp; Debts</span>
+            <span class="nav-sub">Money to receive &amp; pay</span>
+          </span>
+        </span>
+        <span class="nav-arrow">›</span>
+      </button>
+
+      <button type="button" class="nav-item danger" id="reset-app-btn">
+        <span class="nav-item-left">
+          <span class="nav-icon">🗑️</span>
+          <span class="nav-text">
+            <span class="nav-label">Reset App</span>
+            <span class="nav-sub">Clear all saved data</span>
           </span>
         </span>
         <span class="nav-arrow">›</span>
@@ -1157,7 +1410,7 @@
           <div class="split-tile">
             <div class="split-tile-label">
               <span class="split-dot dot-online"></span>
-              Online (UPI / Card)
+              Online
             </div>
             <div class="split-amount" id="online-total-display">₹0.00</div>
             <div class="split-sub" id="online-meta-display">0% · 0 txns</div>
@@ -1171,11 +1424,21 @@
             <div class="split-amount" id="cash-total-display">₹0.00</div>
             <div class="split-sub" id="cash-meta-display">0% · 0 txns</div>
           </div>
+
+          <div class="split-tile">
+            <div class="split-tile-label">
+              <span class="split-dot dot-pending"></span>
+              <span id="pending-tile-label">Debt</span>
+            </div>
+            <div class="split-amount" id="pending-total-display">₹0.00</div>
+            <div class="split-sub" id="pending-meta-display">0% · 0 txns</div>
+          </div>
         </div>
 
-        <div class="split-bar" aria-label="Online versus Cash ratio">
+        <div class="split-bar" aria-label="Payment mode ratio">
           <div class="split-bar-online" id="split-bar-online"></div>
           <div class="split-bar-cash" id="split-bar-cash"></div>
+          <div class="split-bar-pending" id="split-bar-pending"></div>
         </div>
 
         <div class="mini-budget hidden" id="mini-budget">
@@ -1239,6 +1502,9 @@
               <button type="button" class="mode-btn" data-mode="Cash" aria-pressed="false">
                 💵 Cash
               </button>
+              <button type="button" class="mode-btn" data-mode="Pending" id="pending-mode-btn" aria-pressed="false">
+                ⏳ Debt
+              </button>
             </div>
           </div>
 
@@ -1256,6 +1522,7 @@
             <button type="button" class="filter-pill active" data-filter="All">All</button>
             <button type="button" class="filter-pill" data-filter="Online">Online</button>
             <button type="button" class="filter-pill" data-filter="Cash">Cash</button>
+            <button type="button" class="filter-pill" data-filter="Pending" id="pending-filter-pill">Debt</button>
           </div>
         </div>
         <div id="expense-groups">
@@ -1433,6 +1700,55 @@
             </span>
             <span class="theme-check"></span>
           </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PAGE 5: OUTSTANDINGS & DEBTS ==================== -->
+    <div id="page-pending" class="hidden">
+      <header class="header">
+        <div class="header-left">
+          <button type="button" class="icon-btn back-home-btn" aria-label="Back to home">←</button>
+          <h1>Outstandings &amp; Debts</h1>
+        </div>
+        <button type="button" class="icon-btn open-menu-trigger" aria-label="Open menu">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </header>
+
+      <section class="calc-hero" style="margin-bottom: 14px;">
+        <div class="calc-hero-label">Pending Balance Overview</div>
+        <div class="calc-pair" style="margin-top: 8px;">
+          <div class="split-tile">
+            <div class="split-tile-label">📥 To Receive</div>
+            <div class="split-amount" id="pending-receive-total">+₹0.00</div>
+            <div class="split-sub" id="pending-receive-count">0 outstandings</div>
+          </div>
+          <div class="split-tile">
+            <div class="split-tile-label">📤 To Pay</div>
+            <div class="split-amount" id="pending-pay-total">-₹0.00</div>
+            <div class="split-sub" id="pending-pay-count">0 debts</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📥 Money to Receive (Outstandings)</h2>
+        </div>
+        <div id="outstandings-list">
+          <p class="empty-state">All clear — no pending outstandings!</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📤 Money to Pay (Debts)</h2>
+        </div>
+        <div id="debts-list">
+          <p class="empty-state">All clear — no pending debts!</p>
         </div>
       </section>
     </div>
@@ -1632,7 +1948,7 @@
         if (!Array.isArray(parsed)) return [];
         return parsed.map((item) => ({
           ...item,
-          paymentMode: item.paymentMode === "Cash" ? "Cash" : "Online"
+          paymentMode: item.paymentMode === "Cash" || item.paymentMode === "Pending" ? item.paymentMode : "Online"
         }));
       } catch (e) {
         return [];
@@ -1675,7 +1991,8 @@
       home: document.getElementById("page-home"),
       budget: document.getElementById("page-budget"),
       "profit-calc": document.getElementById("page-profit-calc"),
-      theme: document.getElementById("page-theme")
+      theme: document.getElementById("page-theme"),
+      pending: document.getElementById("page-pending")
     };
 
     const themeColorMeta = document.getElementById("theme-color-meta");
@@ -1743,8 +2060,14 @@
     const onlineMetaDisplay = document.getElementById("online-meta-display");
     const cashTotalDisplay = document.getElementById("cash-total-display");
     const cashMetaDisplay = document.getElementById("cash-meta-display");
+    const pendingTileLabel = document.getElementById("pending-tile-label");
+    const pendingTotalDisplay = document.getElementById("pending-total-display");
+    const pendingMetaDisplay = document.getElementById("pending-meta-display");
+    const pendingModeBtn = document.getElementById("pending-mode-btn");
+    const pendingFilterPill = document.getElementById("pending-filter-pill");
     const splitBarOnline = document.getElementById("split-bar-online");
     const splitBarCash = document.getElementById("split-bar-cash");
+    const splitBarPending = document.getElementById("split-bar-pending");
     const expenseGroups = document.getElementById("expense-groups");
 
     dateInput.value = getLocalDateString(0);
@@ -1771,6 +2094,8 @@
         renderMonthlyBudget();
       } else if (currentPage === "profit-calc") {
         renderDateRangeCalculator();
+      } else if (currentPage === "pending") {
+        renderPendingPage();
       }
     }
 
@@ -1816,10 +2141,14 @@
 
     function updateModeToggleUI() {
       modeToggle.querySelectorAll(".mode-btn").forEach((btn) => {
-        const isOnline = btn.dataset.mode === "Online";
-        const isSelected = btn.dataset.mode === selectedPaymentMode;
-        btn.classList.remove("active-online", "active-cash");
-        if (isSelected) btn.classList.add(isOnline ? "active-online" : "active-cash");
+        const mode = btn.dataset.mode;
+        const isSelected = mode === selectedPaymentMode;
+        btn.classList.remove("active-online", "active-cash", "active-pending");
+        if (isSelected) {
+          if (mode === "Online") btn.classList.add("active-online");
+          else if (mode === "Cash") btn.classList.add("active-cash");
+          else btn.classList.add("active-pending");
+        }
         btn.setAttribute("aria-pressed", String(isSelected));
       });
     }
@@ -1846,6 +2175,9 @@
         : "e.g., Coffee, Auto rickshaw, WiFi bill, Medicine";
       submitBtn.textContent = isProfit ? "Add Profit" : "Add Expense";
       listTitle.textContent = isProfit ? "Date-Wise Profit" : "Date-Wise Expenses";
+      pendingTileLabel.textContent = isProfit ? "Outstanding" : "Debt";
+      pendingModeBtn.textContent = isProfit ? "⏳ Outstanding" : "⏳ Debt";
+      pendingFilterPill.textContent = isProfit ? "Outstanding" : "Debt";
 
       errorMsg.textContent = "";
       userManuallyPickedSection = false;
@@ -1957,14 +2289,19 @@
       let total = 0;
       let onlineTotal = 0;
       let cashTotal = 0;
+      let pendingTotal = 0;
       let onlineCount = 0;
       let cashCount = 0;
+      let pendingCount = 0;
 
       activeItems.forEach((item) => {
         total += item.amount;
         if (item.paymentMode === "Cash") {
           cashTotal += item.amount;
           cashCount += 1;
+        } else if (item.paymentMode === "Pending") {
+          pendingTotal += item.amount;
+          pendingCount += 1;
         } else {
           onlineTotal += item.amount;
           onlineCount += 1;
@@ -1981,19 +2318,25 @@
       daysDisplay.textContent = dayCount === 1 ? "1 day tracked" : `${dayCount} days tracked`;
 
       const onlinePct = total > 0 ? Math.round((onlineTotal / total) * 100) : 0;
-      const cashPct = total > 0 ? 100 - onlinePct : 0;
+      const cashPct = total > 0 ? Math.round((cashTotal / total) * 100) : 0;
+      const pendingPct = total > 0 ? Math.max(0, 100 - onlinePct - cashPct) : 0;
 
       onlineTotalDisplay.textContent = formatCurrency(onlineTotal);
-      onlineMetaDisplay.textContent = `${onlinePct}% · ${onlineCount} ${onlineCount === 1 ? "txn" : "txns"}`;
+      onlineMetaDisplay.textContent = `${onlinePct}% · ${onlineCount}`;
 
       cashTotalDisplay.textContent = formatCurrency(cashTotal);
-      cashMetaDisplay.textContent = `${cashPct}% · ${cashCount} ${cashCount === 1 ? "txn" : "txns"}`;
+      cashMetaDisplay.textContent = `${cashPct}% · ${cashCount}`;
+
+      pendingTotalDisplay.textContent = formatCurrency(pendingTotal);
+      pendingMetaDisplay.textContent = `${pendingPct}% · ${pendingCount}`;
 
       splitBarOnline.style.width = `${onlinePct}%`;
       splitBarCash.style.width = `${cashPct}%`;
+      splitBarPending.style.width = `${pendingPct}%`;
 
       renderMonthlyBudget();
       renderDateRangeCalculator();
+      renderPendingPage();
 
       // Date-wise list
       const visibleItems = activeModeFilter === "All"
@@ -2010,7 +2353,8 @@
             ? "No profit logged yet — add your first entry above!"
             : "No expenses yet — add your first one above!";
         } else {
-          empty.textContent = `No ${activeModeFilter.toLowerCase()} ${isProfit ? "profit entries" : "expenses"} logged yet.`;
+          const filterLabel = activeModeFilter === "Pending" ? (isProfit ? "outstanding" : "debt") : activeModeFilter.toLowerCase();
+          empty.textContent = `No ${filterLabel} ${isProfit ? "profit entries" : "expenses"} logged yet.`;
         }
         expenseGroups.appendChild(empty);
         return;
@@ -2069,12 +2413,28 @@
             pillSpan.textContent = item.section;
 
             const modeSpan = document.createElement("span");
-            const isCash = item.paymentMode === "Cash";
-            modeSpan.className = `mode-pill ${isCash ? "mode-pill-cash" : "mode-pill-online"}`;
-            modeSpan.textContent = isCash ? "💵 Cash" : "💳 Online";
+            if (item.paymentMode === "Cash") {
+              modeSpan.className = "mode-pill mode-pill-cash";
+              modeSpan.textContent = "💵 Cash";
+            } else if (item.paymentMode === "Pending") {
+              modeSpan.className = "mode-pill mode-pill-pending";
+              modeSpan.textContent = isProfit ? "⏳ Outstanding" : "⏳ Debt";
+            } else {
+              modeSpan.className = "mode-pill mode-pill-online";
+              modeSpan.textContent = "💳 Online";
+            }
 
             pillRow.appendChild(pillSpan);
             pillRow.appendChild(modeSpan);
+
+            if (item.paymentMode === "Pending") {
+              const settleBtn = document.createElement("button");
+              settleBtn.type = "button";
+              settleBtn.className = "settle-btn";
+              settleBtn.textContent = isProfit ? "✓ Received" : "✓ Paid";
+              settleBtn.dataset.settleId = String(item.id);
+              pillRow.appendChild(settleBtn);
+            }
 
             infoDiv.appendChild(nameSpan);
             infoDiv.appendChild(pillRow);
@@ -2120,13 +2480,91 @@
     drawerCloseBtn.addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") closeDrawer();
+      if (event.key === "Escape") { closeDrawer(); closeDeleteModal(); closeResetModal(); closeSettleModal(); }
     });
 
     drawerNav.addEventListener("click", function (event) {
-      const item = event.target.closest(".nav-item");
+      const item = event.target.closest(".nav-item[data-page]");
       if (!item) return;
       showPage(item.dataset.page);
+    });
+
+    // Two-step Reset App logic
+    const resetAppBtn = document.getElementById("reset-app-btn");
+    const resetModal = document.getElementById("reset-modal");
+    const resetStepBadge = document.getElementById("reset-step-badge");
+    const resetModalTitle = document.getElementById("reset-modal-title");
+    const resetModalMsg = document.getElementById("reset-modal-msg");
+    const resetCancelBtn = document.getElementById("reset-cancel-btn");
+    const resetConfirmBtn = document.getElementById("reset-confirm-btn");
+    let resetStep = 0;
+
+    function openResetModal() {
+      resetStep = 1;
+      resetStepBadge.textContent = "Confirmation 1 of 2";
+      resetModalTitle.textContent = "Reset App?";
+      resetModalMsg.textContent = "This will erase all your saved expenses, profits, monthly budget, and theme settings. Do you want to continue?";
+      resetConfirmBtn.textContent = "Continue";
+      closeDrawer();
+      resetModal.classList.add("open");
+    }
+
+    function closeResetModal() {
+      resetStep = 0;
+      resetModal.classList.remove("open");
+    }
+
+    function performFullReset() {
+      try {
+        localStorage.removeItem(EXPENSE_STORAGE_KEY);
+        localStorage.removeItem(PROFIT_STORAGE_KEY);
+        localStorage.removeItem(BUDGET_STORAGE_KEY);
+        localStorage.removeItem(THEME_STORAGE_KEY);
+      } catch (e) {}
+
+      expenses = [];
+      profits = [];
+      monthlyBudgetLimit = 0;
+      activeTab = "expense";
+      activeModeFilter = "All";
+      selectedPaymentMode = "Online";
+      userManuallyPickedSection = false;
+
+      nameInput.value = "";
+      amountInput.value = "";
+      budgetLimitInput.value = "";
+      dateInput.value = getLocalDateString(0);
+      calcFromDate.value = getMonthStartDateString();
+      calcToDate.value = getLocalDateString(0);
+
+      modeFilter.querySelectorAll(".filter-pill").forEach((el) => {
+        el.classList.toggle("active", el.dataset.filter === "All");
+      });
+
+      applyTheme("light");
+      updateModeToggleUI();
+      updateTabUI();
+      showPage("home");
+      render();
+    }
+
+    resetAppBtn.addEventListener("click", openResetModal);
+    resetCancelBtn.addEventListener("click", closeResetModal);
+    resetModal.addEventListener("click", function (event) {
+      if (event.target === resetModal) closeResetModal();
+    });
+
+    resetConfirmBtn.addEventListener("click", function () {
+      if (resetStep === 1) {
+        resetStep = 2;
+        resetStepBadge.textContent = "Confirmation 2 of 2";
+        resetModalTitle.textContent = "Final Warning";
+        resetModalMsg.textContent = "This cannot be undone. Are you 100% sure you want to permanently clear all app data?";
+        resetConfirmBtn.textContent = "Yes, Reset App";
+      } else if (resetStep === 2) {
+        closeResetModal();
+        performFullReset();
+      }
     });
 
     // Set Budget page events
@@ -2288,19 +2726,226 @@
       render();
     });
 
+    // Delete Confirmation Modal logic
+    const deleteModal = document.getElementById("delete-modal");
+    const deleteModalTitle = document.getElementById("delete-modal-title");
+    const deleteModalMsg = document.getElementById("delete-modal-msg");
+    const deleteCancelBtn = document.getElementById("delete-cancel-btn");
+    const deleteConfirmBtn = document.getElementById("delete-confirm-btn");
+    let pendingDeleteId = null;
+
+    function openDeleteModal(item) {
+      pendingDeleteId = item.id;
+      const isProfit = activeTab === "profit";
+      deleteModalTitle.textContent = isProfit ? "Delete Profit?" : "Delete Expense?";
+      deleteModalMsg.textContent = "";
+      deleteModalMsg.append("Are you sure you want to delete ");
+      const strong = document.createElement("strong");
+      strong.textContent = `"${item.name}" (${formatCurrency(item.amount)})`;
+      deleteModalMsg.appendChild(strong);
+      deleteModalMsg.append("?");
+      deleteModal.classList.add("open");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.remove("open");
+    }
+
+    deleteCancelBtn.addEventListener("click", closeDeleteModal);
+    deleteModal.addEventListener("click", function (event) {
+      if (event.target === deleteModal) closeDeleteModal();
+    });
+
+    deleteConfirmBtn.addEventListener("click", function () {
+      if (pendingDeleteId === null) return;
+      if (activeTab === "profit") {
+        profits = profits.filter((item) => item.id !== pendingDeleteId);
+        saveItems(PROFIT_STORAGE_KEY, profits);
+      } else {
+        expenses = expenses.filter((item) => item.id !== pendingDeleteId);
+        saveItems(EXPENSE_STORAGE_KEY, expenses);
+      }
+      closeDeleteModal();
+      render();
+    });
+
+    // Outstandings & Debts Page renderer
+    const pendingReceiveTotal = document.getElementById("pending-receive-total");
+    const pendingReceiveCount = document.getElementById("pending-receive-count");
+    const pendingPayTotal = document.getElementById("pending-pay-total");
+    const pendingPayCount = document.getElementById("pending-pay-count");
+    const outstandingsListEl = document.getElementById("outstandings-list");
+    const debtsListEl = document.getElementById("debts-list");
+
+    function renderPendingList(container, items, type) {
+      const isProfit = type === "profit";
+      container.innerHTML = "";
+      if (items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = isProfit
+          ? "All clear — no pending outstandings!"
+          : "All clear — no pending debts!";
+        container.appendChild(empty);
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "expense-list";
+
+      items
+        .slice()
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+        .forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "expense-item";
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "expense-info";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "expense-name";
+          nameSpan.textContent = item.name;
+
+          const pillRow = document.createElement("div");
+          pillRow.className = "pill-row";
+
+          const datePill = document.createElement("span");
+          datePill.className = "section-pill pill-other";
+          datePill.textContent = formatDateHeader(item.date || getLocalDateString(0));
+
+          const secPill = document.createElement("span");
+          secPill.className = `section-pill ${getPillClass(item.section)}`;
+          secPill.textContent = item.section;
+
+          const settleBtn = document.createElement("button");
+          settleBtn.type = "button";
+          settleBtn.className = "settle-btn";
+          settleBtn.textContent = isProfit ? "✓ Received" : "✓ Paid";
+          settleBtn.dataset.settleId = String(item.id);
+          settleBtn.dataset.settleType = type;
+
+          pillRow.appendChild(datePill);
+          pillRow.appendChild(secPill);
+          pillRow.appendChild(settleBtn);
+
+          infoDiv.appendChild(nameSpan);
+          infoDiv.appendChild(pillRow);
+
+          const rightDiv = document.createElement("div");
+          rightDiv.className = "expense-right";
+
+          const amountSpan = document.createElement("span");
+          amountSpan.className = `expense-amount${isProfit ? " profit-text" : ""}`;
+          amountSpan.textContent = isProfit ? `+${formatCurrency(item.amount)}` : formatCurrency(item.amount);
+
+          rightDiv.appendChild(amountSpan);
+          li.appendChild(infoDiv);
+          li.appendChild(rightDiv);
+          ul.appendChild(li);
+        });
+
+      container.appendChild(ul);
+    }
+
+    function renderPendingPage() {
+      const pendingProfits = profits.filter((item) => item.paymentMode === "Pending");
+      const pendingExpenses = expenses.filter((item) => item.paymentMode === "Pending");
+
+      const receiveSum = pendingProfits.reduce((sum, item) => sum + item.amount, 0);
+      const paySum = pendingExpenses.reduce((sum, item) => sum + item.amount, 0);
+
+      pendingReceiveTotal.textContent = `+${formatCurrency(receiveSum)}`;
+      pendingReceiveCount.textContent = pendingProfits.length === 1 ? "1 outstanding" : `${pendingProfits.length} outstandings`;
+
+      pendingPayTotal.textContent = `-${formatCurrency(paySum)}`;
+      pendingPayCount.textContent = pendingExpenses.length === 1 ? "1 debt" : `${pendingExpenses.length} debts`;
+
+      renderPendingList(outstandingsListEl, pendingProfits, "profit");
+      renderPendingList(debtsListEl, pendingExpenses, "expense");
+    }
+
+    // Settle Debt / Outstanding Modal logic
+    const settleModal = document.getElementById("settle-modal");
+    const settleModalTitle = document.getElementById("settle-modal-title");
+    const settleModalMsg = document.getElementById("settle-modal-msg");
+    const settleOnlineBtn = document.getElementById("settle-online-btn");
+    const settleCashBtn = document.getElementById("settle-cash-btn");
+    const settleCancelBtn = document.getElementById("settle-cancel-btn");
+    let pendingSettleId = null;
+    let pendingSettleType = null;
+
+    function openSettleModal(item, type) {
+      pendingSettleId = item.id;
+      pendingSettleType = type || activeTab;
+      const isProfit = pendingSettleType === "profit";
+      settleModalTitle.textContent = isProfit ? "Mark Outstanding Received" : "Clear Debt";
+      settleModalMsg.textContent = "";
+      settleModalMsg.append(isProfit ? "How did you receive " : "How did you pay ");
+      const strong = document.createElement("strong");
+      strong.textContent = `"${item.name}" (${formatCurrency(item.amount)})`;
+      settleModalMsg.appendChild(strong);
+      settleModalMsg.append("?");
+      settleModal.classList.add("open");
+    }
+
+    function closeSettleModal() {
+      pendingSettleId = null;
+      pendingSettleType = null;
+      settleModal.classList.remove("open");
+    }
+
+    function settleWithMode(mode) {
+      if (pendingSettleId === null) return;
+      const isProfit = pendingSettleType === "profit";
+      const list = isProfit ? profits : expenses;
+      const item = list.find((entry) => entry.id === pendingSettleId);
+      if (item) {
+        item.paymentMode = mode;
+        saveItems(isProfit ? PROFIT_STORAGE_KEY : EXPENSE_STORAGE_KEY, list);
+      }
+      closeSettleModal();
+      render();
+    }
+
+    // Allow settling directly from Outstandings & Debts page
+    [outstandingsListEl, debtsListEl].forEach((el) => {
+      el.addEventListener("click", function (event) {
+        const settleBtn = event.target.closest(".settle-btn");
+        if (!settleBtn) return;
+        const idToSettle = Number(settleBtn.dataset.settleId);
+        const type = settleBtn.dataset.settleType;
+        const list = type === "profit" ? profits : expenses;
+        const item = list.find((entry) => entry.id === idToSettle);
+        if (item) openSettleModal(item, type);
+      });
+    });
+
+    settleOnlineBtn.addEventListener("click", function () { settleWithMode("Online"); });
+    settleCashBtn.addEventListener("click", function () { settleWithMode("Cash"); });
+    settleCancelBtn.addEventListener("click", closeSettleModal);
+    settleModal.addEventListener("click", function (event) {
+      if (event.target === settleModal) closeSettleModal();
+    });
+
     expenseGroups.addEventListener("click", function (event) {
+      const settleBtn = event.target.closest(".settle-btn");
+      if (settleBtn) {
+        const idToSettle = Number(settleBtn.dataset.settleId);
+        const list = activeTab === "profit" ? profits : expenses;
+        const item = list.find((entry) => entry.id === idToSettle);
+        if (item) openSettleModal(item);
+        return;
+      }
+
       const btn = event.target.closest(".delete-btn");
       if (!btn) return;
 
       const idToDelete = Number(btn.dataset.id);
-      if (activeTab === "profit") {
-        profits = profits.filter((item) => item.id !== idToDelete);
-        saveItems(PROFIT_STORAGE_KEY, profits);
-      } else {
-        expenses = expenses.filter((item) => item.id !== idToDelete);
-        saveItems(EXPENSE_STORAGE_KEY, expenses);
-      }
-      render();
+      const list = activeTab === "profit" ? profits : expenses;
+      const item = list.find((entry) => entry.id === idToDelete);
+      if (item) openDeleteModal(item);
     });
 
     // Initialize App
